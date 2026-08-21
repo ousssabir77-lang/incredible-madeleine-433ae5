@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ليلة المافيا — لعبة المقهى</title>
+
+<!-- Firebase (real backend — works on GitHub Pages / any hosting) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap');
+:root{
+  --bg:#15110c; --bgSoft:#1d1712; --card:#241c15; --cardBorder:#3a2d1f;
+  --lantern:#d9a441; --lanternSoft:#f0c876; --blood:#8b2b2b; --bloodBright:#b8433a;
+  --cream:#f2e7d4; --muted:#9c8f77; --green:#5c8a5c;
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0; min-height:100vh; font-family:'Tajawal',sans-serif; color:var(--cream);
+  background:radial-gradient(ellipse at 50% -10%, #2a2116 0%, var(--bg) 55%);
+  background-size:cover; background-position:center; background-attachment:fixed;
+  transition:background-image .4s ease;
+}
+.wrap{max-width:440px; margin:0 auto; padding:24px 16px;}
+h1,h2,.display{font-family:'Cairo',sans-serif;}
+.center{text-align:center;}
+.muted{color:var(--muted);}
+.small{font-size:12px;}
+.card{background:rgba(36,28,21,.92); border:1px solid var(--cardBorder); border-radius:14px; padding:16px; margin-bottom:14px; backdrop-filter:blur(2px);}
+.btn{display:block; width:100%; padding:14px; border-radius:10px; font-weight:800; font-size:14px; border:none; cursor:pointer; margin-bottom:10px; transition:transform .1s;}
+.btn:active{transform:scale(.97);}
+.btn:disabled{opacity:.4; cursor:not-allowed;}
+.btn-primary{background:var(--lantern); color:#1a1206;}
+.btn-danger{background:var(--blood); color:var(--cream);}
+.btn-ghost{background:transparent; color:var(--cream); border:1px solid var(--cardBorder);}
+.input{width:100%; padding:12px; border-radius:10px; background:var(--bgSoft); border:1px solid var(--cardBorder); color:var(--cream); font-family:'Tajawal',sans-serif; font-size:14px; margin-bottom:12px;}
+.input[type=color]{padding:4px; height:44px; cursor:pointer;}
+.label{font-size:12px; color:var(--muted); margin-bottom:4px; display:block;}
+.badge{display:inline-block; font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px;}
+.pill{font-size:12px; font-weight:800; padding:7px 14px; border-radius:999px; border:1px solid var(--cardBorder); background:var(--bgSoft); color:var(--cream); cursor:pointer; margin:0 4px 8px 0;}
+.pill.active{color:#fff;}
+.row{display:flex; align-items:center; justify-content:space-between;}
+.flexwrap{display:flex; flex-wrap:wrap; gap:0;}
+.flicker{animation:flicker 3.2s ease-in-out infinite;}
+@keyframes flicker{0%,100%{opacity:1}50%{opacity:.85}}
+.pulse{animation:pulse 2s ease-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.35)}50%{box-shadow:0 0 0 10px rgba(217,164,65,0)}}
+.landing-opt{display:block; width:100%; text-align:right; padding:20px; border-radius:14px; background:rgba(36,28,21,.92); border:1px solid var(--cardBorder); margin-bottom:12px; cursor:pointer; color:var(--cream); font-family:'Tajawal',sans-serif;}
+.landing-opt.host{border-color:rgba(217,164,65,.4);}
+.card3d{cursor:pointer; user-select:none; perspective:1000px; height:220px;}
+.card3d-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
+.card3d.flipped .card3d-inner{transform:rotateY(180deg);}
+.card3d-face{position:absolute; inset:0; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:16px 20px; backface-visibility:hidden; background-size:cover; background-position:center;}
+.card3d-back{background-color:var(--card); border:1px solid rgba(217,164,65,.35);}
+.card3d-front{transform:rotateY(180deg);}
+.qrbox{background:#fff; border-radius:10px; padding:8px; display:flex; justify-content:center;}
+.dot{width:12px; height:12px; border-radius:999px; background:var(--lantern); margin:0 auto;}
+.stepper{display:flex; align-items:center; gap:8px;}
+.stepper button{width:26px; height:26px; border-radius:6px; background:var(--bgSoft); border:1px solid var(--cardBorder); color:var(--cream); cursor:pointer;}
+.role-line{display:flex; justify-content:space-between; font-size:13px; padding:3px 0;}
+.err{color:var(--bloodBright); font-size:12px; margin-bottom:10px;}
+.ok{color:var(--green); font-size:12px; margin-bottom:10px;}
+.logo{max-height:44px; max-width:160px; display:block; margin:0 auto 10px;}
+.dropzone{border:2px dashed var(--cardBorder); border-radius:12px; padding:12px; text-align:center; cursor:pointer; position:relative; background:var(--bgSoft); margin-bottom:10px;}
+.dropzone.drag{border-color:var(--lantern); background:rgba(217,164,65,.1);}
+.dropzone img.preview{max-height:64px; max-width:100%; border-radius:8px; display:block; margin:0 auto 6px; object-fit:cover;}
+.dropzone .dz-label{font-size:11px; color:var(--muted);}
+.dropzone .dz-remove{position:absolute; top:5px; left:5px; background:rgba(139,43,43,.9); color:#fff; border:none; width:20px; height:20px; border-radius:50%; font-size:12px; cursor:pointer; line-height:18px; z-index:2;}
+.role-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.role-grid .dropzone{padding:8px; margin-bottom:0;}
+.role-grid .dz-label{font-size:10px;}
+.connstat{position:fixed; top:8px; left:8px; font-size:10px; padding:3px 8px; border-radius:999px; z-index:50;}
+</style>
+</head>
+<body>
+<div id="app" class="wrap"></div>
+<div id="connstat" class="connstat"></div>
+
+<script>
+/* ================= firebase ================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyA322IGe_9DzQiqnJE9rMDH7iWKTrrtt7s",
+  authDomain: "mafia-getrank.firebaseapp.com",
+  databaseURL: "https://mafia-getrank-default-rtdb.firebaseio.com",
+  projectId: "mafia-getrank",
+  storageBucket: "mafia-getrank.firebasestorage.app",
+  messagingSenderId: "286111919479",
+  appId: "1:286111919479:web:a546a8c7a64427487e8572"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+db.ref(".info/connected").on("value", (snap)=>{
+  const el = document.getElementById("connstat");
+  if(snap.val()===true){ el.textContent="● متصل"; el.style.background="#5c8a5c22"; el.style.color="#5c8a5c"; }
+  else{ el.textContent="○ غير متصل"; el.style.background="#8b2b2b22"; el.style.color="#b8433a"; }
+});
+
+/* ================= config ================= */
+const OWNER_PASSWORD = "getrank@210";
+
+/* ================= role info ================= */
+const ROLE = {
+  mafia:{label:"المافيا", icon:"🗡️", color:"#8b2b2b", desc:"تخلّص من المواطنين ليلاً دون أن يتم اكتشافك."},
+  doctor:{label:"الطبيب", icon:"💉", color:"#4a7ba6", desc:"اختر كل ليلة لاعباً لحمايته من القتل."},
+  sheikh:{label:"الشيخ", icon:"🕯️", color:"#6a4a96", desc:"افحص كل ليلة لاعباً لتعرف إن كان من المافيا."},
+  citizen:{label:"مواطن", icon:"👤", color:"#5c8a5c", desc:"لا قدرة خاصة لك. اكتشف المافيا بالنقاش والتصويت."}
+};
+const ROLE_ORDER = ["mafia","doctor","sheikh","citizen"];
+
+/* ================= helpers ================= */
+function genCode(){
+  const chars="23456789ABCDEFGHJKMNPQRSTUVWXYZ"; let s="";
+  for(let i=0;i<5;i++) s+=chars[Math.floor(Math.random()*chars.length)];
+  return "MAFIA-"+s;
+}
+function uid(){ return Math.random().toString(36).slice(2,10); }
+function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function accent(){ return (S.session && S.session.theme && S.session.theme.accentColor) || "#d9a441"; }
+
+function suggestRoles(n){
+  if(n<4) return {mafia:1,doctor:0,sheikh:0,citizen:Math.max(0,n-1)};
+  const mafia=Math.max(1,Math.round(n/4));
+  const doctor=n>=4?1:0;
+  const sheikh=n>=5?1:0;
+  const citizen=Math.max(0,n-mafia-doctor-sheikh);
+  return {mafia,doctor,sheikh,citizen};
+}
+
+/* ---- normalize a session loaded from Firebase: RTDB drops null/undefined keys,
+        so missing nested objects have to be recreated with safe defaults ---- */
+function normalizeSession(s){
+  if(!s) return s;
+  s.players = s.players || {};
+  s.settings = s.settings || {mafia:1,doctor:1,sheikh:1,citizen:1,revealOnDeath:true};
+  s.theme = s.theme || {};
+  s.theme.roleImages = s.theme.roleImages || {mafia:"",doctor:"",sheikh:"",citizen:""};
+  s.theme.accentColor = s.theme.accentColor || "#d9a441";
+  s.night = s.night || {mafiaTarget:null,doctorProtect:null,sheikhTarget:null};
+  s.votes = s.votes || {};
+  return s;
+}
+
+async function loadSession(code){
+  try{
+    const snap = await db.ref("sessions/"+code).once("value");
+    return snap.exists() ? normalizeSession(snap.val()) : null;
+  }catch(e){ return null; }
+}
+async function saveSession(s){
+  try{ await db.ref("sessions/"+s.code).set(s); }catch(e){}
+}
+/* targeted single-field write — avoids read-modify-write races when several
+   phones vote / pick a night target at the same moment */
+async function setField(code, path, value){
+  try{ await db.ref("sessions/"+code+"/"+path).set(value===undefined?null:value); }catch(e){}
+}
+
+function newSession(code, cafeName, gameTitle){
+  return {
+    code, cafeName: cafeName||"المقهى", gameTitle: gameTitle||"ليلة المافيا",
+    phase:"LOBBY", round:0,
+    players:{}, settings:{mafia:1,doctor:1,sheikh:1,citizen:1,revealOnDeath:true},
+    theme:{logoUrl:"", bgUrl:"", cardBackUrl:"", accentColor:"#d9a441", roleImages:{mafia:"",doctor:"",sheikh:"",citizen:""}},
+    night:{mafiaTarget:null,doctorProtect:null,sheikhTarget:null},
+    votes:{}, lastEliminated:null, sheikhResult:null, winner:null,
+    updatedAt: Date.now()
+  };
+}
+
+/* ================= state ================= */
+const S = {
+  view:"landing", hostStep:"auth", session:null, me:null,
+  flipped:false, error:""
+};
+let liveRef=null;
+
+function stopListen(){ if(liveRef){ liveRef.off(); liveRef=null; } }
+function startListen(code){
+  stopListen();
+  liveRef = db.ref("sessions/"+code);
+  liveRef.on("value", (snap)=>{
+    if(!snap.exists()) return;
+    S.session = normalizeSession(snap.val());
+    const active=document.activeElement;
+    const typing = active && (active.tagName==="INPUT" || active.tagName==="TEXTAREA");
+    if(!typing) render();
+  });
+}
+
+async function updateSession(fn){
+  const fresh = await loadSession(S.session.code);
+  const s = fresh || S.session;
+  fn(s);
+  s.updatedAt=Date.now();
+  await saveSession(s);
+  S.session=s;
+  render();
+}
+
+function applyTheme(){
+  const theme = S.session && S.session.theme;
+  const a = accent();
+  document.documentElement.style.setProperty("--lantern", a);
+  document.documentElement.style.setProperty("--lanternSoft", a);
+  if(theme && theme.bgUrl){
+    document.body.style.backgroundImage = `linear-gradient(rgba(21,17,12,.72), rgba(21,17,12,.88)), url('${theme.bgUrl}')`;
+  } else {
+    document.body.style.backgroundImage = "";
+  }
+}
+
+/* ================= image handling (drag & drop + click to browse) ================= */
+function fieldFormat(field){
+  if(field==="logoUrl") return {mime:"image/png", maxDim:420, quality:1};
+  return {mime:"image/jpeg", maxDim:900, quality:0.82};
+}
+function resizeImageFile(file, maxDim, quality, mime){
+  return new Promise((resolve, reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        let w=img.width, h=img.height;
+        if(w>maxDim || h>maxDim){
+          if(w>h){ h=Math.round(h*maxDim/w); w=maxDim; } else { w=Math.round(w*maxDim/h); h=maxDim; }
+        }
+        const canvas=document.createElement("canvas");
+        canvas.width=w; canvas.height=h;
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(img,0,0,w,h);
+        resolve(canvas.toDataURL(mime, quality));
+      };
+      img.onerror=reject;
+      img.src=reader.result;
+    };
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+async function handleImageFile(field, file){
+  if(!file || !file.type || !file.type.startsWith("image/")) return;
+  const {mime,maxDim,quality} = fieldFormat(field);
+  let dataUrl;
+  try{ dataUrl = await resizeImageFile(file, maxDim, quality, mime); }catch(e){ return; }
+  await updateSession(s=>{
+    if(field.indexOf("role:")===0){
+      const r = field.split(":")[1];
+      s.theme.roleImages[r] = dataUrl;
+    } else {
+      s.theme[field] = dataUrl;
+    }
+  });
+}
+async function clearImage(field){
+  await updateSession(s=>{
+    if(field.indexOf("role:")===0){ const r=field.split(":")[1]; s.theme.roleImages[r]=""; }
+    else s.theme[field]="";
+  });
+}
+
+/* ================= render root ================= */
+function render(){
+  applyTheme();
+  const app=document.getElementById("app");
+  if(S.view==="landing") app.innerHTML = tplLanding();
+  else if(S.view==="host"){
+    if(S.hostStep==="auth") app.innerHTML = tplOwnerVerify();
+    else if(S.hostStep==="create") app.innerHTML = tplHostCreate();
+    else app.innerHTML = tplHostDashboard(S.session);
+  }
+  else if(S.view==="player") app.innerHTML = tplPlayer();
+  bind();
+}
+
+function logoHtml(){
+  const url = S.session && S.session.theme && S.session.theme.logoUrl;
+  return url ? `<img src="${url}" class="logo" alt="logo">` : "";
+}
+
+/* ================= templates: landing / owner gate ================= */
+function tplLanding(){
+  return `
+  <div class="center" style="padding-top:32px;padding-bottom:40px;">
+    <div class="flicker" style="font-size:48px;margin-bottom:10px;">🕯️</div>
+    <h1 class="display" style="color:${accent()};font-size:28px;font-weight:800;margin:0;">ليلة المافيا</h1>
+    <p class="muted small" style="margin-top:8px;">لعبة تفاعلية لمقهاك — الحاسوب راوٍ، والهاتف بطاقة سرّية.</p>
+  </div>
+  <button class="landing-opt host" data-action="pick-host">
+    <div class="row"><span class="display" style="font-weight:800;font-size:17px;">أنا الراوي</span><span>👑</span></div>
+    <p class="muted small" style="margin:6px 0 0;">وصول محمي بكلمة سر صاحب المقهى فقط.</p>
+  </button>
+  <button class="landing-opt" data-action="pick-player">
+    <div class="row"><span class="display" style="font-weight:800;font-size:17px;">أنا لاعب</span><span>👥</span></div>
+    <p class="muted small" style="margin:6px 0 0;">انضم برمز اللعبة، واحصل على بطاقة دورك السرّية.</p>
+  </button>`;
+}
+
+function tplOwnerVerify(){
+  return `
+  <h1 class="display" style="color:${accent()};font-size:21px;font-weight:800;margin-bottom:4px;">دخول الراوي</h1>
+  <p class="muted small" style="margin-bottom:16px;">أدخل كلمة سر صاحب المقهى للمتابعة.</p>
+  <input id="pinVerify" class="input" type="password" placeholder="كلمة السر">
+  ${S.error?`<p class="err">${esc(S.error)}</p>`:""}
+  <button class="btn btn-primary" data-action="owner-verify">دخول</button>
+  <button class="btn btn-ghost" data-action="back-landing">رجوع</button>`;
+}
+
+function tplHostCreate(){
+  return `
+  ${logoHtml()}
+  <h1 class="display" style="color:${accent()};font-size:22px;font-weight:800;margin-bottom:4px;">إنشاء لعبة جديدة</h1>
+  <p class="muted small" style="margin-bottom:16px;">عدّل الاسمين إن رغبت، ثم أنشئ الجلسة. تقدر تخصّص الشكل والصور بعد الإنشاء من لوحة الراوي.</p>
+  <input id="cafeName" class="input" placeholder="اسم المقهى">
+  <input id="gameTitle" class="input" placeholder="عنوان اللعبة">
+  <button class="btn btn-primary" data-action="create-game">إنشاء اللعبة</button>`;
+}
+
+/* ================= templates: host dashboard ================= */
+function phaseBadge(phase, round){
+  const map={LOBBY:["الصالة","#9c8f77"],NIGHT:["ليل "+round,accent()],DAY:["نهار "+round,accent()],
+    VOTING:["تصويت","#b8433a"],VOTE_RESULT:["نتيجة","#b8433a"],GAME_OVER:["انتهت","#5c8a5c"]};
+  const [label,color]=map[phase]||["", "#9c8f77"];
+  return `<span class="badge" style="background:${color}22;color:${color};border:1px solid ${color}55;">${label}</span>`;
+}
+
+function dropzoneHtml(field, label, imgUrl){
+  return `
+  <div class="dropzone" data-field="${field}" data-action="pick-image">
+    ${imgUrl?`<span class="dz-remove" data-action="remove-image" data-field="${field}">×</span>`:""}
+    ${imgUrl?`<img class="preview" src="${imgUrl}">`:`<div style="font-size:20px;">🖼️</div>`}
+    <div class="dz-label">${label}${imgUrl?"":" — اسحب وأفلت أو اضغط"}</div>
+    <input type="file" accept="image/*" data-field="${field}" style="display:none;">
+  </div>`;
+}
+
+function themeSettingsHtml(theme){
+  const ri = theme.roleImages || {};
+  return `
+  <div class="card">
+    <div class="small" style="font-weight:800;margin-bottom:10px;">🎨 التخصيص البصري</div>
+    <p class="small muted" style="margin:0 0 10px;">اسحب صورة من جهازك وأفلتها هنا، أو اضغط لاختيارها. تبقى الصور محفوظة حتى تغيّرها من هنا.</p>
+    <span class="label">شعار المقهى</span>
+    ${dropzoneHtml("logoUrl","الشعار", theme.logoUrl)}
+    <span class="label">خلفية اللعبة</span>
+    ${dropzoneHtml("bgUrl","الخلفية", theme.bgUrl)}
+    <span class="label">ظهر البطاقة (قبل الكشف)</span>
+    ${dropzoneHtml("cardBackUrl","ظهر البطاقة", theme.cardBackUrl)}
+    <span class="label">صور بطاقات الأدوار (وجه البطاقة بعد الكشف)</span>
+    <div class="role-grid">
+      ${ROLE_ORDER.map(r=>dropzoneHtml("role:"+r, ROLE[r].label, ri[r])).join("")}
+    </div>
+    <span class="label" style="margin-top:8px;">اللون الرئيسي</span>
+    <input id="th_accent" class="input" type="color" value="${theme.accentColor||"#d9a441"}">
+  </div>`;
+}
+
+function tplHostDashboard(s){
+  if(!s) return `<div class="center muted" style="margin-top:80px;">جارِ التحميل...</div>`;
+  const players=Object.values(s.players);
+  const alive=players.filter(p=>p.alive);
+  const joinUrl = location.href.split("?")[0] + "?join=" + s.code;
+  const qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(joinUrl);
+
+  let body="";
+  if(s.phase==="LOBBY"){
+    body += `
+    <div class="card">
+      <div class="small" style="font-weight:800;margin-bottom:8px;">📷 امسح للانضمام</div>
+      <div class="qrbox"><img src="${qrSrc}" width="180" height="180" alt="QR"></div>
+      <p class="center small muted" style="margin-top:8px;">أو أدخل الرمز يدوياً: <b style="color:${accent()};" dir="ltr">${s.code}</b></p>
+    </div>
+    <div class="card">
+      <div class="small" style="font-weight:800;margin-bottom:8px;">👥 اللاعبون (${players.length})</div>
+      ${players.length===0?`<p class="small muted">بانتظار انضمام اللاعبين...</p>`:""}
+      <div class="flexwrap">${players.map(p=>`<span class="badge" style="background:#5c8a5c22;color:#5c8a5c;border:1px solid #5c8a5c55;margin:0 4px 6px 0;">${esc(p.name)} 🟢</span>`).join("")}</div>
+    </div>
+    <div class="card">
+      <div class="small" style="font-weight:800;margin-bottom:10px;">إعدادات الأدوار (اقتراح تلقائي، قابل للتعديل)</div>
+      ${ROLE_ORDER.map(k=>`
+        <div class="role-line">
+          <span>${ROLE[k].label}</span>
+          <div class="stepper">
+            <button data-action="role-dec" data-role="${k}">−</button>
+            <span style="width:16px;text-align:center;display:inline-block;">${s.settings[k]}</span>
+            <button data-action="role-inc" data-role="${k}">+</button>
+          </div>
+        </div>`).join("")}
+      <p class="small" style="margin-top:8px;color:${(s.settings.mafia+s.settings.doctor+s.settings.sheikh+s.settings.citizen)===players.length?'#5c8a5c':'#b8433a'};">
+        المجموع: ${s.settings.mafia+s.settings.doctor+s.settings.sheikh+s.settings.citizen} / اللاعبون: ${players.length}
+        ${(s.settings.mafia+s.settings.doctor+s.settings.sheikh+s.settings.citizen)!==players.length?" ⚠️ يجب أن يتطابقا قبل البدء":""}
+      </p>
+      <button data-action="role-suggest" class="small muted" style="background:none;border:none;text-decoration:underline;cursor:pointer;padding:0;margin-top:4px;">إعادة الاقتراح التلقائي</button>
+    </div>
+    ${themeSettingsHtml(s.theme||{})}
+    <button class="btn btn-primary" data-action="start-game" ${players.length<4?"disabled":""}>بدء اللعبة ${players.length<4?"(4 لاعبين على الأقل)":""}</button>
+    `;
+  } else if(s.phase==="NIGHT"){
+    body += `
+    <div class="card"><span>🌙 الليل ${s.round} — أحياء: ${alive.length}</span></div>
+    ${nightControlHtml("🗡️ المافيا تختار الضحية","#8b2b2b",alive,s.night.mafiaTarget,"mafiaTarget")}
+    ${nightControlHtml("💉 الطبيب يحمي","#4a7ba6",alive,s.night.doctorProtect,"doctorProtect")}
+    ${nightControlHtml("🕯️ الشيخ يفحص","#6a4a96",alive,s.night.sheikhTarget,"sheikhTarget")}
+    <button class="btn btn-primary" data-action="end-night">إنهاء الليل</button>`;
+  } else if(s.phase==="DAY"){
+    body += `
+    <div class="card">
+      <div style="font-weight:800;">☀️ النهار ${s.round}</div>
+      ${s.lastEliminated
+        ? `<p class="small muted" style="margin-top:4px;">الليلة الماضية: <b style="color:#b8433a;">${esc(s.lastEliminated.name)}</b> تم استبعاده ${s.settings.revealOnDeath?`— <b>${ROLE[s.lastEliminated.role].label}</b>`:""}</p>`
+        : `<p class="small" style="color:#5c8a5c;margin-top:4px;">لا أحد مات هذه الليلة — الطبيب نجح في الحماية 🎉</p>`}
+    </div>
+    <div class="card"><p class="small muted">وقت النقاش المفتوح في المقهى. عند الانتهاء ابدأ التصويت.</p></div>
+    <button class="btn btn-primary" data-action="go-voting">ابدأ التصويت</button>`;
+  } else if(s.phase==="VOTING"){
+    body += `
+    <div class="card"><div style="font-weight:800;">🗳️ التصويت جارٍ</div><p class="small muted" style="margin-top:4px;">${Object.values(s.votes).filter(v=>v).length} / ${alive.length} صوّتوا</p></div>
+    <button class="btn btn-primary" data-action="tally-votes">إظهار النتيجة</button>`;
+  } else if(s.phase==="VOTE_RESULT"){
+    body += `
+    <div class="card">
+      ${s.lastEliminated
+        ? `<p>تم استبعاد <b style="color:#b8433a;">${esc(s.lastEliminated.name)}</b> ${s.settings.revealOnDeath?`— كان/كانت <b>${ROLE[s.lastEliminated.role].label}</b>`:""}</p>`
+        : `<p class="muted">تعادل في الأصوات — لا أحد يُستبعد.</p>`}
+    </div>
+    <button class="btn btn-primary" data-action="next-night">الانتقال لليلة التالية</button>`;
+  } else if(s.phase==="GAME_OVER"){
+    body += `
+    <div class="center" style="padding-top:20px;">
+      <div style="font-size:44px;">${s.winner==="mafia"?"🗡️":"🏆"}</div>
+      <h2 class="display" style="color:${accent()};font-size:22px;">${s.winner==="mafia"?"فازت المافيا":"فاز المواطنون"}</h2>
+    </div>
+    <div class="card">
+      <div class="small" style="font-weight:800;margin-bottom:6px;">كشف الأدوار</div>
+      ${players.map(p=>`<div class="role-line"><span>${esc(p.name)}</span><span style="color:${ROLE[p.role]?.color};">${ROLE[p.role]?.label||""}</span></div>`).join("")}
+    </div>
+    <button class="btn btn-ghost" data-action="reset-game">↺ لعبة جديدة بنفس اللاعبين</button>`;
+  }
+
+  return `
+  ${logoHtml()}
+  <div class="row" style="margin-bottom:16px;align-items:flex-start;">
+    <div>
+      <h1 class="display" style="color:${accent()};font-size:19px;font-weight:800;margin:0;">${esc(s.gameTitle)}</h1>
+      <p class="muted small" style="margin:2px 0 0;">${esc(s.cafeName)} · <span dir="ltr">${s.code}</span></p>
+    </div>
+    ${phaseBadge(s.phase,s.round)}
+  </div>
+  ${body}`;
+}
+
+function nightControlHtml(label,color,alive,value,field){
+  return `
+  <div class="card">
+    <div class="small" style="font-weight:800;margin-bottom:8px;color:${color};">${label}</div>
+    <div class="flexwrap">
+      ${alive.length===0?`<span class="small muted">لا يوجد لاعبون أحياء</span>`:alive.map(p=>`
+        <button class="pill ${value===p.id?"active":""}" style="${value===p.id?`background:${color};border-color:${color};`:""}" data-action="night-pick" data-field="${field}" data-id="${p.id}">${esc(p.name)}</button>
+      `).join("")}
+    </div>
+  </div>`;
+}
+
+/* ================= templates: player ================= */
+function tplPlayer(){
+  if(!S.me){
+    const params = new URLSearchParams(location.search);
+    const prefill = params.get("join") || "";
+    return `
+    <h1 class="display" style="color:${accent()};font-size:22px;font-weight:800;margin-bottom:4px;">الانضمام إلى اللعبة</h1>
+    <p class="muted small" style="margin-bottom:16px;">أدخل رمز اللعبة الظاهر على شاشة الراوي واسمك.</p>
+    <input id="codeInput" class="input" placeholder="رمز اللعبة (مثال MAFIA-8K42)" dir="ltr" value="${esc(prefill)}">
+    <input id="nameInput" class="input" placeholder="اسمك">
+    ${S.error?`<p class="err">${esc(S.error)}</p>`:""}
+    <button class="btn btn-primary" data-action="join-game">انضمام</button>`;
+  }
+  if(!S.session){
+    return `<div class="center muted" style="margin-top:80px;">جارِ التحميل...</div>`;
+  }
+  const s=S.session;
+  const meP=s.players[S.me.playerId];
+  if(!meP) return `<p class="center small muted" style="margin-top:80px;">تم إعادة ضبط اللعبة.</p>`;
+
+  if(s.phase==="LOBBY"){
+    return `
+    ${logoHtml()}
+    <div class="center" style="padding-top:20px;">
+      <div class="flicker" style="font-size:38px;margin-bottom:10px;">🕯️</div>
+      <h2 class="display" style="color:${accent()};font-size:20px;font-weight:800;">أهلاً ${esc(meP.name)}</h2>
+      <p class="small muted" style="margin-top:8px;">بانتظار أن يبدأ الراوي اللعبة...</p>
+      <div class="dot pulse" style="margin-top:24px;"></div>
+    </div>`;
+  }
+  if(!meP.alive){
+    return `
+    <div class="center" style="padding-top:60px;">
+      <div style="font-size:44px;">💀</div>
+      <h2 class="display" style="color:#b8433a;font-size:22px;font-weight:800;margin-top:8px;">تم استبعادك</h2>
+      <p class="small muted" style="margin-top:8px;">لقد خرجت من اللعبة. يمكنك متابعة الأحداث من هنا بصمت.</p>
+      ${s.settings.revealOnDeath && meP.role ? `<div style="margin-top:16px;"><span class="badge" style="background:${ROLE[meP.role].color}22;color:${ROLE[meP.role].color};border:1px solid ${ROLE[meP.role].color}55;">دورك كان: ${ROLE[meP.role].label}</span></div>` : ""}
+    </div>`;
+  }
+  if(s.phase==="GAME_OVER"){
+    return `
+    <div class="center" style="padding-top:40px;">
+      <div style="font-size:44px;">${s.winner==="mafia"?"🗡️":"🏆"}</div>
+      <h2 class="display" style="color:${accent()};font-size:22px;font-weight:800;margin-top:8px;">${s.winner==="mafia"?"فازت المافيا":"فاز المواطنون"}</h2>
+      <p class="small muted" style="margin-top:8px;">دورك كان: <b style="color:${ROLE[meP.role]?.color};">${ROLE[meP.role]?.label||""}</b></p>
+    </div>`;
+  }
+
+  let actionHtml="";
+  if(s.phase==="NIGHT" && meP.role!=="citizen"){
+    actionHtml = nightActionHtml(s, meP);
+  } else if(s.phase==="NIGHT"){
+    actionHtml = `<div class="card"><p class="small center muted">🌙 المدينة نائمة... انتظر حتى الصباح.</p></div>`;
+  } else if(s.phase==="DAY"){
+    actionHtml = `<div class="card"><p class="small center muted">☀️ وقت النقاش — تحدثوا في المقهى.</p>
+      ${meP.role==="sheikh" && s.sheikhResult && s.sheikhResult.round===s.round
+        ? `<p class="small center" style="color:${accent()};margin-top:6px;">🕯️ تحقيقك: ${esc(s.sheikhResult.targetName)} — ${s.sheikhResult.isMafia?"من المافيا!":"ليس من المافيا"}</p>` : ""}
+      </div>`;
+  } else if(s.phase==="VOTING"){
+    actionHtml = voteActionHtml(s, meP);
+  } else if(s.phase==="VOTE_RESULT"){
+    actionHtml = `<div class="card">${s.lastEliminated ? `<p class="small center">تم استبعاد <b style="color:#b8433a;">${esc(s.lastEliminated.name)}</b></p>` : `<p class="small center muted">تعادل — لا أحد استُبعد.</p>`}</div>`;
+  }
+
+  return `
+  <div class="row" style="margin-bottom:16px;">
+    <span style="font-weight:800;font-size:14px;">${esc(meP.name)}</span>
+    ${phaseBadge(s.phase,s.round)}
+  </div>
+  ${roleCardHtml(meP.role, s.gameTitle, s.theme)}
+  ${actionHtml}`;
+}
+
+function roleCardHtml(role, title, theme){
+  const info = ROLE[role] || {};
+  const backImg = theme && theme.cardBackUrl;
+  const roleImg = theme && theme.roleImages && theme.roleImages[role];
+  return `
+  <div class="card3d ${S.flipped?"flipped":""}" data-action="flip-card">
+    <div class="card3d-inner">
+      <div class="card3d-face card3d-back" style="${backImg?`background-image:url('${backImg}');`:""}">
+        ${!backImg ? `
+          <div class="flicker" style="font-size:28px;">🔒</div>
+          <div class="display" style="color:${accent()};font-weight:800;">${esc(title)}</div>
+          <div class="small muted">اضغط لكشف دورك</div>
+        ` : `<span class="small" style="background:rgba(21,17,12,.72);padding:5px 12px;border-radius:8px;">اضغط لكشف دورك</span>`}
+      </div>
+      <div class="card3d-face card3d-front" style="${roleImg
+          ? `background-image:linear-gradient(to top, rgba(0,0,0,.8), rgba(0,0,0,.05) 55%), url('${roleImg}'); justify-content:flex-end;`
+          : `background-color:${(info.color||"#241c15")}33; background-image:linear-gradient(160deg, ${(info.color||"#241c15")}33, #1d1712);`
+        } border:1px solid ${(info.color||"#3a2d1f")}88;">
+        ${roleImg ? `
+          <div class="display" style="font-size:20px;font-weight:800;color:#fff;">${info.label||""}</div>
+          <div class="small" style="color:#e8e0d2;">${info.desc||""}</div>
+        ` : `
+          <div style="font-size:36px;">${info.icon||""}</div>
+          <div class="display" style="font-size:22px;font-weight:800;color:${info.color||"#fff"};">${info.label||""}</div>
+          <div class="small muted">${info.desc||""}</div>
+        `}
+      </div>
+    </div>
+  </div>`;
+}
+
+function nightActionHtml(s, me){
+  const alive = Object.values(s.players).filter(p=>p.alive);
+  const fieldMap={mafia:"mafiaTarget",doctor:"doctorProtect",sheikh:"sheikhTarget"};
+  const field = fieldMap[me.role];
+  const targets = me.role==="doctor" ? alive : alive.filter(p=>p.id!==me.id);
+  const current = s.night[field];
+  const label = {mafia:"🗡️ اختر ضحيتك", doctor:"💉 اختر من تحميه", sheikh:"🕯️ اختر من تفحصه"}[me.role];
+  return `
+  <div class="card">
+    <div class="small" style="font-weight:800;margin-bottom:8px;">${label}</div>
+    <div class="flexwrap">
+      ${targets.map(p=>`<button class="pill ${current===p.id?"active":""}" style="${current===p.id?`background:${ROLE[me.role].color};border-color:${ROLE[me.role].color};`:""}" data-action="my-night-pick" data-id="${p.id}">${esc(p.name)}</button>`).join("")}
+    </div>
+    ${current?`<p class="small" style="color:#5c8a5c;margin-top:6px;">✓ تم إرسال اختيارك، بانتظار بقية اللاعبين</p>`:""}
+  </div>`;
+}
+
+function voteActionHtml(s, me){
+  const alive = Object.values(s.players).filter(p=>p.alive && p.id!==me.id);
+  const current = s.votes[me.id];
+  return `
+  <div class="card">
+    <div class="small" style="font-weight:800;margin-bottom:8px;">🗳️ صوّت لاستبعاد:</div>
+    <div class="flexwrap">
+      ${alive.map(p=>`<button class="pill ${current===p.id?"active":""}" style="${current===p.id?"background:#8b2b2b;border-color:#8b2b2b;":""}" data-action="my-vote" data-id="${p.id}">${esc(p.name)}</button>`).join("")}
+    </div>
+    ${current?`<p class="small" style="color:#5c8a5c;margin-top:6px;">✓ تم تسجيل صوتك سرّاً</p>`:""}
+  </div>`;
+}
+
+/* ================= actions ================= */
+function bind(){
+  const app=document.getElementById("app");
+
+  app.onclick = async (e)=>{
+    const remove = e.target.closest('[data-action="remove-image"]');
+    if(remove){ e.stopPropagation(); await clearImage(remove.dataset.field); return; }
+
+    const t = e.target.closest("[data-action]");
+    if(!t) return;
+    const action = t.dataset.action;
+
+    if(action==="back-landing"){ S.view="landing"; S.error=""; render(); }
+    else if(action==="pick-host"){ S.view="host"; S.hostStep="auth"; S.error=""; render(); }
+    else if(action==="pick-player"){ S.view="player"; render(); await tryRestorePlayer(); }
+
+    else if(action==="owner-verify"){
+      const p=document.getElementById("pinVerify").value;
+      if(p===OWNER_PASSWORD){ S.error=""; S.hostStep="create"; render(); }
+      else{ S.error="كلمة السر غير صحيحة"; render(); }
+    }
+
+    else if(action==="create-game"){
+      const cafeName = document.getElementById("cafeName").value.trim();
+      const gameTitle = document.getElementById("gameTitle").value.trim();
+      const code = genCode();
+      const s = newSession(code, cafeName, gameTitle);
+      await saveSession(s);
+      S.session = s; S.hostStep="run"; render();
+      startListen(code);
+    }
+
+    else if(action==="role-dec" || action==="role-inc"){
+      const role = t.dataset.role;
+      await updateSession(s=>{ s.settings[role] = Math.max(0, s.settings[role] + (action==="role-inc"?1:-1)); });
+    }
+    else if(action==="role-suggest"){
+      await updateSession(s=>{ const n=Object.keys(s.players).length; Object.assign(s.settings, suggestRoles(n)); });
+    }
+    else if(action==="pick-image"){
+      const input = t.querySelector('input[type="file"]');
+      if(input) input.click();
+    }
+    else if(action==="start-game"){
+      await updateSession(s=>{
+        const players = Object.values(s.players);
+        const cfg = s.settings;
+        const pool = [...Array(cfg.mafia).fill("mafia"), ...Array(cfg.doctor).fill("doctor"), ...Array(cfg.sheikh).fill("sheikh")];
+        while(pool.length < players.length) pool.push("citizen");
+        const roles = shuffle(pool).slice(0, players.length);
+        const ids = shuffle(Object.keys(s.players));
+        ids.forEach((id,i)=>{ s.players[id].role = roles[i]; s.players[id].alive = true; });
+        s.phase="NIGHT"; s.round=1;
+        s.night={mafiaTarget:null,doctorProtect:null,sheikhTarget:null};
+      });
+    }
+    else if(action==="night-pick"){
+      const field=t.dataset.field, id=t.dataset.id;
+      const cur = S.session.night ? S.session.night[field] : null;
+      await setField(S.session.code, "night/"+field, cur===id ? null : id);
+    }
+    else if(action==="end-night"){
+      await updateSession(s=>{
+        const {mafiaTarget, doctorProtect, sheikhTarget} = s.night;
+        let victim=null;
+        if(mafiaTarget && mafiaTarget!==doctorProtect) victim=mafiaTarget;
+        if(victim) s.players[victim].alive=false;
+        s.lastEliminated = victim ? {id:victim, name:s.players[victim].name, role:s.players[victim].role, cause:"الليل"} : null;
+        if(sheikhTarget) s.sheikhResult = {round:s.round, targetName:s.players[sheikhTarget].name, isMafia:s.players[sheikhTarget].role==="mafia"};
+        else s.sheikhResult=null;
+        s.phase="DAY";
+        checkWinner(s);
+      });
+    }
+    else if(action==="go-voting"){
+      await updateSession(s=>{ s.phase="VOTING"; s.votes={}; });
+    }
+    else if(action==="tally-votes"){
+      await updateSession(s=>{
+        const counts={};
+        Object.values(s.votes).forEach(v=>{ if(v) counts[v]=(counts[v]||0)+1; });
+        let top=null, topN=-1, tie=false;
+        Object.entries(counts).forEach(([id,n])=>{
+          if(n>topN){ top=id; topN=n; tie=false; }
+          else if(n===topN){ tie=true; }
+        });
+        if(top && !tie){ s.players[top].alive=false; s.lastEliminated={id:top,name:s.players[top].name,role:s.players[top].role,cause:"التصويت"}; }
+        else s.lastEliminated=null;
+        s.phase="VOTE_RESULT";
+        checkWinner(s);
+      });
+    }
+    else if(action==="next-night"){
+      await updateSession(s=>{ s.phase="NIGHT"; s.round+=1; s.night={mafiaTarget:null,doctorProtect:null,sheikhTarget:null}; });
+    }
+    else if(action==="reset-game"){
+      await updateSession(s=>{
+        const fresh = newSession(s.code, s.cafeName, s.gameTitle);
+        fresh.players = Object.fromEntries(Object.entries(s.players).map(([id,p])=>[id,{...p, role:null, alive:true}]));
+        fresh.settings = s.settings;
+        fresh.theme = s.theme;
+        Object.assign(s, fresh);
+      });
+    }
+
+    else if(action==="join-game"){ await doJoin(); }
+    else if(action==="flip-card"){ S.flipped=!S.flipped; render(); }
+    else if(action==="my-night-pick"){
+      const id=t.dataset.id;
+      const me = S.session.players[S.me.playerId];
+      const fieldMap={mafia:"mafiaTarget",doctor:"doctorProtect",sheikh:"sheikhTarget"};
+      const field = fieldMap[me.role];
+      const cur = S.session.night ? S.session.night[field] : null;
+      await setField(S.session.code, "night/"+field, cur===id ? null : id);
+    }
+    else if(action==="my-vote"){
+      const id=t.dataset.id;
+      const cur = S.session.votes ? S.session.votes[S.me.playerId] : null;
+      await setField(S.session.code, "votes/"+S.me.playerId, cur===id ? null : id);
+    }
+  };
+
+  app.ondragover = (e)=>{ const dz=e.target.closest(".dropzone"); if(dz){ e.preventDefault(); dz.classList.add("drag"); } };
+  app.ondragleave = (e)=>{ const dz=e.target.closest(".dropzone"); if(dz){ dz.classList.remove("drag"); } };
+  app.ondrop = async (e)=>{
+    const dz=e.target.closest(".dropzone");
+    if(!dz) return;
+    e.preventDefault(); dz.classList.remove("drag");
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if(file) await handleImageFile(dz.dataset.field, file);
+  };
+  app.onchange = async (e)=>{
+    if(e.target.id==="th_accent"){
+      await updateSession(s=>{ s.theme.accentColor = e.target.value; });
+      return;
+    }
+    const input = e.target.closest('input[type="file"]');
+    if(input){
+      const file = input.files && input.files[0];
+      if(file) await handleImageFile(input.dataset.field, file);
+    }
+  };
+}
+
+function checkWinner(s){
+  const aliveP = Object.values(s.players).filter(p=>p.alive);
+  const mafiaAlive = aliveP.filter(p=>p.role==="mafia").length;
+  const othersAlive = aliveP.length - mafiaAlive;
+  if(mafiaAlive===0){ s.phase="GAME_OVER"; s.winner="citizens"; }
+  else if(mafiaAlive>=othersAlive){ s.phase="GAME_OVER"; s.winner="mafia"; }
+}
+
+async function tryRestorePlayer(){
+  try{
+    const raw = localStorage.getItem("mafia_device");
+    if(raw){
+      const d = JSON.parse(raw);
+      S.me = d;
+      const s = await loadSession(d.code);
+      if(s){ S.session=s; startListen(d.code); }
+      render();
+    }
+  }catch(e){}
+}
+
+async function doJoin(){
+  S.error="";
+  const code = document.getElementById("codeInput").value.trim().toUpperCase();
+  const name = document.getElementById("nameInput").value.trim();
+  if(!code || !name){ S.error="أدخل الرمز والاسم"; render(); return; }
+  const s = await loadSession(code);
+  if(!s){ S.error="رمز الجلسة غير صحيح"; render(); return; }
+  if(s.phase!=="LOBBY"){ S.error="اللعبة بدأت بالفعل"; render(); return; }
+  const id = uid();
+  s.players[id] = {id, name, alive:true, role:null, connected:true};
+  await saveSession(s);
+  const d = {code, playerId:id};
+  try{ localStorage.setItem("mafia_device", JSON.stringify(d)); }catch(e){}
+  S.me = d; S.session = s;
+  startListen(code);
+  render();
+}
+
+/* ================= boot ================= */
+(async function boot(){
+  const params = new URLSearchParams(location.search);
+  if(params.get("join")){
+    S.view="player";
+    await tryRestorePlayer();
+  }
+  render();
+})();
+</script>
+</body>
+</html>
