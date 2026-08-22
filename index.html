@@ -380,21 +380,8 @@ function tplHostDashboard(s){
       <div class="flexwrap">${players.map(p=>`<span class="badge" style="background:#5c8a5c22;color:#5c8a5c;border:1px solid #5c8a5c55;margin:0 4px 6px 0;">${esc(p.name)} 🟢</span>`).join("")}</div>
     </div>
     <div class="card">
-      <div class="small" style="font-weight:800;margin-bottom:10px;">إعدادات الأدوار (اقتراح تلقائي، قابل للتعديل)</div>
-      ${ROLE_ORDER.map(k=>`
-        <div class="role-line">
-          <span>${ROLE[k].label}</span>
-          <div class="stepper">
-            <button data-action="role-dec" data-role="${k}">−</button>
-            <span style="width:16px;text-align:center;display:inline-block;">${s.settings[k]}</span>
-            <button data-action="role-inc" data-role="${k}">+</button>
-          </div>
-        </div>`).join("")}
-      <p class="small" style="margin-top:8px;color:${(s.settings.mafia+s.settings.doctor+s.settings.sheikh+s.settings.citizen)===players.length?'#5c8a5c':'#b8433a'};">
-        المجموع: ${s.settings.mafia+s.settings.doctor+s.settings.sheikh+s.settings.citizen} / اللاعبون: ${players.length}
-        ${(s.settings.mafia+s.settings.doctor+s.settings.sheikh+s.settings.citizen)!==players.length?" ⚠️ يجب أن يتطابقا قبل البدء":""}
-      </p>
-      <button data-action="role-suggest" class="small muted" style="background:none;border:none;text-decoration:underline;cursor:pointer;padding:0;margin-top:4px;">إعادة الاقتراح التلقائي</button>
+      <div class="small" style="font-weight:800;margin-bottom:6px;">🎲 توزيع الأدوار</div>
+      <p class="small muted" style="margin:0;">تلقائي بالكامل — النظام يحدد عدد كل دور حسب عدد اللاعبين (${players.length} الآن)، ويوزّعها عشوائياً بينهم لحظة الضغط على "بدء اللعبة".</p>
     </div>
     ${themeSettingsHtml(s.theme||{})}
     <button class="btn btn-primary" data-action="start-game" ${players.length<4?"disabled":""}>بدء اللعبة ${players.length<4?"(4 لاعبين على الأقل)":""}</button>
@@ -631,13 +618,6 @@ function bind(){
       startListen(code);
     }
 
-    else if(action==="role-dec" || action==="role-inc"){
-      const role = t.dataset.role;
-      await updateSession(s=>{ s.settings[role] = Math.max(0, s.settings[role] + (action==="role-inc"?1:-1)); });
-    }
-    else if(action==="role-suggest"){
-      await updateSession(s=>{ const n=Object.keys(s.players).length; Object.assign(s.settings, suggestRoles(n)); });
-    }
     else if(action==="pick-image"){
       const input = t.querySelector('input[type="file"]');
       if(input) input.click();
@@ -645,7 +625,8 @@ function bind(){
     else if(action==="start-game"){
       await updateSession(s=>{
         const players = Object.values(s.players);
-        const cfg = s.settings;
+        const cfg = suggestRoles(players.length);
+        s.settings.mafia=cfg.mafia; s.settings.doctor=cfg.doctor; s.settings.sheikh=cfg.sheikh; s.settings.citizen=cfg.citizen;
         const pool = [...Array(cfg.mafia).fill("mafia"), ...Array(cfg.doctor).fill("doctor"), ...Array(cfg.sheikh).fill("sheikh")];
         while(pool.length < players.length) pool.push("citizen");
         const roles = shuffle(pool).slice(0, players.length);
