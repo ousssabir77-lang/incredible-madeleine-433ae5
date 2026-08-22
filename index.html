@@ -133,13 +133,30 @@ function suggestRoles(n){
 
 /* ---- normalize a session loaded from Firebase: RTDB drops null/undefined keys,
         so missing nested objects have to be recreated with safe defaults ---- */
+function normalizeTheme(theme){
+  theme = theme || {};
+  theme.roleImages = theme.roleImages || {mafia:"",doctor:"",sheikh:"",citizen:""};
+  theme.accentColor = theme.accentColor || "#d9a441";
+  theme.logoUrl = theme.logoUrl || "";
+  theme.bgUrl = theme.bgUrl || "";
+  theme.cardBackUrl = theme.cardBackUrl || "";
+  return theme;
+}
+async function loadCafeTheme(){
+  try{
+    const snap = await db.ref("cafeTheme").once("value");
+    return normalizeTheme(snap.exists() ? snap.val() : {});
+  }catch(e){ return normalizeTheme({}); }
+}
+async function saveCafeTheme(theme){
+  try{ await db.ref("cafeTheme").set(theme); }catch(e){}
+}
+
 function normalizeSession(s){
   if(!s) return s;
   s.players = s.players || {};
   s.settings = s.settings || {mafia:1,doctor:1,sheikh:1,citizen:1,revealOnDeath:true};
-  s.theme = s.theme || {};
-  s.theme.roleImages = s.theme.roleImages || {mafia:"",doctor:"",sheikh:"",citizen:""};
-  s.theme.accentColor = s.theme.accentColor || "#d9a441";
+  s.theme = normalizeTheme(s.theme);
   s.night = s.night || {mafiaTarget:null,doctorProtect:null,sheikhTarget:null};
   s.votes = s.votes || {};
   return s;
@@ -175,7 +192,7 @@ function newSession(code, cafeName, gameTitle){
 /* ================= state ================= */
 const S = {
   view:"landing", hostStep:"auth", session:null, me:null,
-  flipped:false, error:""
+  flipped:false, error:"", cafeTheme:null
 };
 let liveRef=null;
 
@@ -255,12 +272,14 @@ async function handleImageFile(field, file){
       s.theme[field] = dataUrl;
     }
   });
+  await saveCafeTheme(S.session.theme);
 }
 async function clearImage(field){
   await updateSession(s=>{
     if(field.indexOf("role:")===0){ const r=field.split(":")[1]; s.theme.roleImages[r]=""; }
     else s.theme[field]="";
   });
+  await saveCafeTheme(S.session.theme);
 }
 
 /* ================= render root ================= */
@@ -315,8 +334,9 @@ function tplHostCreate(){
   ${logoHtml()}
   <h1 class="display" style="color:${accent()};font-size:22px;font-weight:800;margin-bottom:4px;">إنشاء لعبة جديدة</h1>
   <p class="muted small" style="margin-bottom:16px;">عدّل الاسمين إن رغبت، ثم أنشئ الجلسة. تقدر تخصّص الشكل والصور بعد الإنشاء من لوحة الراوي.</p>
-  <input id="cafeName" class="input" placeholder="اسم المقهى">
-  <input id="gameTitle" class="input" placeholder="عنوان اللعبة">
+  <input id="cafeName" class="input" placeholder="اسم المقهى" value="GETRANK">
+  <input id="gameTitle" class="input" placeholder="عنوان اللعبة" value="MAFIA">
+  <p class="small muted" style="margin-top:-6px;">${S.cafeTheme && (S.cafeTheme.logoUrl||S.cafeTheme.bgUrl||S.cafeTheme.cardBackUrl) ? "✓ سيتم استخدام الشعار/الخلفية/الصور المحفوظة تلقائياً" : ""}</p>
   <button class="btn btn-primary" data-action="create-game">إنشاء اللعبة</button>`;
 }
 
@@ -604,7 +624,11 @@ function bind(){
 
     else if(action==="owner-verify"){
       const p=document.getElementById("pinVerify").value;
-      if(p===OWNER_PASSWORD){ S.error=""; S.hostStep="create"; render(); }
+      if(p===OWNER_PASSWORD){
+        S.error="";
+        S.cafeTheme = await loadCafeTheme();
+        S.hostStep="create"; render();
+      }
       else{ S.error="كلمة السر غير صحيحة"; render(); }
     }
 
@@ -613,6 +637,7 @@ function bind(){
       const gameTitle = document.getElementById("gameTitle").value.trim();
       const code = genCode();
       const s = newSession(code, cafeName, gameTitle);
+      if(S.cafeTheme) s.theme = JSON.parse(JSON.stringify(S.cafeTheme));
       await saveSession(s);
       S.session = s; S.hostStep="run"; render();
       startListen(code);
@@ -714,6 +739,7 @@ function bind(){
   app.onchange = async (e)=>{
     if(e.target.id==="th_accent"){
       await updateSession(s=>{ s.theme.accentColor = e.target.value; });
+      await saveCafeTheme(S.session.theme);
       return;
     }
     const input = e.target.closest('input[type="file"]');
