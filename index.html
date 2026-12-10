@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Twist Food | المنيو</title>
+<title>Café Menu | قائمة الطعام</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -518,6 +518,7 @@
   .social-btn{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(10px); transition:transform .2s; }
   .social-btn:hover{ transform:translateY(-3px); }
   .social-fields input{ margin-bottom:8px; }
+  #syncBtn{ display:none !important; }
   .field input[type=time], .field select{ width:100%; background:rgba(0,0,0,.2); border:1px solid var(--line); color:var(--cream); border-radius:10px; padding:10px 12px; font-family:'Tajawal'; font-size:16px; color-scheme:dark; }
   .offer-code{ font-family:monospace; letter-spacing:3px; font-size:1.5rem; font-weight:900; color:var(--gold); border:2px dashed var(--gold); padding:12px; border-radius:14px; margin:14px 0 8px; user-select:all; }
   .review-wrap{ position:relative; z-index:2; display:flex; justify-content:center; padding:10px 20px 30px; }
@@ -539,7 +540,7 @@
   <div class="header-brand" id="headerBrand">
     <div class="cafe-name-row">
       <div class="cafe-logo-box" id="cafeLogoBox" style="display:none;"></div>
-      <div class="cafe-name" id="cafeNameDisplay">Twist Food</div>
+      <div class="cafe-name" id="cafeNameDisplay">Café Name</div>
     </div>
     <div class="cafe-tagline" id="cafeTaglineDisplay">نكهة الأصالة في كل رشفة</div>
   </div>
@@ -831,13 +832,13 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // owner login uses Supabase Auth (email + password)
-const LANG_KEY = "twist-lang-pref";
+const LANG_KEY = "cafe-lang-pref-demo";
 
 /* ---------- Supabase config ---------- */
 const SUPABASE_URL = "https://fxvdlnfhuwygfnrmetdy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CrFOEfoh0OPYHAZWxg9S3Q_EsFgdVIJ";
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const MENU_ROW_ID = 2;
+const MENU_ROW_ID = 3;
 const IMAGES_BUCKET = "menu-images";
 
 /* ---------- i18n ---------- */
@@ -894,310 +895,4 @@ const UI = {
   bgLabel: { ar:"الخلفية", fr:"Arrière-plan", en:"Background" },
   toastSaved: { ar:"تم الحفظ ✓", fr:"Enregistré ✓", en:"Saved ✓" },
   toastSaveFailed: { ar:"تعذّر الحفظ، حاول مرة أخرى", fr:"Échec de l'enregistrement, réessayez", en:"Save failed, please try again" },
-  toastSaveFailedImg: { ar:"تعذّر الحفظ، الصورة قد تكون كبيرة الحجم", fr:"Échec de l'enregistrement, l'image est peut-être trop lourde", en:"Save failed, the image may be too large" },
-  toastFieldsRequired: { ar:"الاسم (بلغة واحدة على الأقل) والسعر مطلوبان", fr:"Le nom (dans au moins une langue) et le prix sont requis", en:"Name (in at least one language) and price are required" },
-  toastCatNameRequired: { ar:"اكتب اسم القسم بلغة واحدة على الأقل", fr:"Écrivez le nom de la catégorie dans au moins une langue", en:"Enter a category name in at least one language" },
-  toastCantDeleteLast: { ar:"لا يمكن حذف آخر قسم", fr:"Impossible de supprimer la dernière catégorie", en:"Can't delete the last category" },
-  toastItemShown: { ar:"الصنف ظاهر الآن للزبون", fr:"L'article est maintenant visible", en:"Item is now visible to customers" },
-  toastItemHidden: { ar:"تم إخفاء الصنف عن الزبون", fr:"L'article a été masqué", en:"Item hidden from customers" },
-  toastAdminOn: { ar:"تم تفعيل وضع المالك", fr:"Mode propriétaire activé", en:"Owner mode enabled" },
-  toastWrongPassword: { ar:"البريد أو كلمة السر غير صحيحة", fr:"E-mail ou mot de passe incorrect", en:"Incorrect email or password" },
-  toastChooseImage: { ar:"الرجاء اختيار ملف صورة", fr:"Veuillez choisir un fichier image", en:"Please choose an image file" },
-  toastImageFailed: { ar:"تعذّر تحميل الصورة", fr:"Échec du chargement de l'image", en:"Couldn't load the image" },
-  countdownTitle: { ar:"إعداد العد التنازلي للافتتاح", fr:"Réglage du compte à rebours", en:"Opening countdown settings" },
-  countdownModalTitle: { ar:"إعداد العد التنازلي", fr:"Compte à rebours d'ouverture", en:"Opening Countdown" },
-  cdEnabledLabel: { ar:"تفعيل الإشعار فوق القائمة", fr:"Activer la bannière au-dessus du menu", en:"Enable banner above the menu" },
-  cdDateLabel: { ar:"تاريخ ووقت الافتتاح", fr:"Date et heure d'ouverture", en:"Opening date & time" },
-  cdHint: { ar:"يظهر الشريط فوق القائمة دون أن يحجبها، ويتحول تلقائيًا إلى رسالة \"افتتحنا الآن\" عند حلول الموعد.", fr:"La bannière s'affiche au-dessus du menu sans le masquer, et devient automatiquement « Nous avons ouvert ! » à l'heure prévue.", en:"The banner shows above the menu without covering it, and automatically switches to \"We're open now!\" at the set time." },
-  cdDay: { ar:"يوم", fr:"j", en:"d" },
-  cdHour: { ar:"ساعة", fr:"h", en:"h" },
-  cdMinute: { ar:"دقيقة", fr:"min", en:"m" },
-  cdSecond: { ar:"ثانية", fr:"s", en:"s" },
-  cdOpenedNow: { ar:"افتتحنا الآن", fr:"Nous avons ouvert !", en:"We're open now!" },
-  toastPickDate: { ar:"اختر تاريخ ووقت الافتتاح", fr:"Choisissez la date et l'heure d'ouverture", en:"Pick the opening date and time" },
-  customBg: { ar:"خلفية مخصصة", fr:"Arrière-plan personnalisé", en:"Custom background" },
-  bgColorReset: { ar:"إعادة اللون الأصلي", fr:"Couleur d'origine", en:"Reset color" },
-  bgImgBtn: { ar:"🖼️ صورة الخلفية", fr:"🖼️ Image de fond", en:"🖼️ Background image" },
-  bgImgRemove: { ar:"إزالة الصورة", fr:"Retirer l'image", en:"Remove image" },
-  bgBlurLabel: { ar:"درجة الضبابية", fr:"Niveau de flou", en:"Blur amount" },
-  hideNameLabel: { ar:"إخفاء اسم المطعم (يبقى الشعار فقط)", fr:"Masquer le nom (garder seulement le logo)", en:"Hide the name (logo only)" },
-  hideTagLabel: { ar:"إخفاء العنوان الفرعي", fr:"Masquer le sous-titre", en:"Hide the subtitle" },
-  emailLabel: { ar:"البريد الإلكتروني", fr:"E-mail", en:"Email" },
-  catSchedLabel: { ar:"ظهور القسم: من / إلى (اتركهما فارغين ليظهر طوال اليوم)", fr:"Affichage : de / à (vide = toute la journée)", en:"Show category: from / to (empty = all day)" },
-  autoReturnLabel: { ar:"إن كان نافدًا: يعود تلقائيًا غدًا", fr:"Si épuisé : revient automatiquement demain", en:"If sold out: comes back automatically tomorrow" },
-  curSectionLabel: { ar:"عملة ثانية — اكتب سعر الصرف: 1 درهم = كم؟", fr:"2e devise — taux : 1 DH = ?", en:"Second currency — rate: 1 DH = ?" },
-  curEnabledLabel: { ar:"عرض السعر بعملة ثانية أيضًا", fr:"Afficher aussi le prix dans une 2e devise", en:"Also show price in a second currency" },
-  reviewLabel: { ar:"رابط تقييم جوجل (Google review)", fr:"Lien avis Google", en:"Google review link" },
-  reviewBtn: { ar:"⭐ قيّم تجربتك على Google", fr:"⭐ Notez-nous sur Google", en:"⭐ Rate us on Google" },
-  offerBtn: { ar:"🎁 العرض", fr:"🎁 Offre", en:"🎁 Offer" },
-  offerModalTitle: { ar:"عرض مؤقت", fr:"Offre temporaire", en:"Limited-time offer" },
-  offerEnabled: { ar:"تفعيل العرض", fr:"Activer l'offre", en:"Enable offer" },
-  offerCode: { ar:"كود الخصم", fr:"Code promo", en:"Promo code" },
-  offerFrom: { ar:"يبدأ في", fr:"Début", en:"Starts" },
-  offerTo: { ar:"ينتهي في", fr:"Fin", en:"Ends" },
-  offerTitlePh: { ar:"عنوان العرض", fr:"Titre de l'offre", en:"Offer title" },
-  offerTextPh: { ar:"نص العرض", fr:"Texte de l'offre", en:"Offer text" },
-  offerUntil: { ar:"صالح حتى", fr:"Valable jusqu'au", en:"Valid until" },
-  offerHint: { ar:"أظهر هذا الكود للكاشير", fr:"Montrez ce code au caissier", en:"Show this code to the cashier" },
-  offerCopy: { ar:"نسخ الكود", fr:"Copier le code", en:"Copy code" },
-  offerCopied: { ar:"تم النسخ", fr:"Copié", en:"Copied" },
-  socialsLabel: { ar:"روابط التواصل (تظهر كشعارات فقط)", fr:"Réseaux sociaux (logos uniquement)", en:"Social links (logos only)" },
-  socialHint: { ar:"اكتب الرابط أو اسم الحساب (أو الرقم للواتساب والهاتف)، واترك الحقل فارغًا لإخفاء الشعار.", fr:"Lien ou nom du compte (ou numéro pour WhatsApp et téléphone). Laissez vide pour masquer.", en:"Link or account name (or number for WhatsApp and phone). Leave empty to hide." },
-  syncBtn: { ar:"تحديث الترجمات والأوصاف", fr:"Mettre à jour traductions et descriptions", en:"Update translations & descriptions" },
-  syncConfirm: { ar:"اضغط مرة أخرى للتأكيد (لن يُحذف شيء)", fr:"Appuyez à nouveau pour confirmer (rien ne sera supprimé)", en:"Tap again to confirm (nothing is deleted)" },
-  syncDone: { ar:"تم تحديث {n} صنف", fr:"{n} article(s) mis à jour", en:"{n} item(s) updated" },
-  logoSizeLabel: { ar:"حجم الشعار", fr:"Taille du logo", en:"Logo size" },
-  nameColorsLabel: { ar:"ألوان كلمات اسم المطعم", fr:"Couleurs du nom (par mot)", en:"Name colors (per word)" },
-  tagColorsLabel: { ar:"ألوان كلمات العنوان", fr:"Couleurs du sous-titre (par mot)", en:"Subtitle colors (per word)" },
-  heroA: { ar:"طعام شهي", fr:"Bon goût", en:"Good Food" },
-  heroB: { ar:"مزاج رائق!", fr:"Bonne humeur !", en:"Good Mood!" },
-  searchPlaceholder: { ar:"ابحث عن صنفك المفضل", fr:"Cherchez votre plat préféré", en:"Search your favorite food" },
-  menuImageBtn: { ar:"📷 الصورة", fr:"📷 Image", en:"📷 Image" },
-  menuNameBtn: { ar:"✎ الاسم", fr:"✎ Nom", en:"✎ Name" },
-  menuNameModalTitle: { ar:"اسم القائمة", fr:"Nom du menu", en:"Menu name" },
-  menuNameHint: { ar:"اترك الحقول فارغة للرجوع إلى الاسم الافتراضي.", fr:"Laissez vide pour revenir au nom par défaut.", en:"Leave empty to go back to the default name." },
-  chooseMenuTitle: { ar:"اختر القائمة", fr:"Choisissez votre menu", en:"Choose your menu" },
-  cafeMenuName: { ar:"قائمة المقهى", fr:"Menu Café", en:"Café Menu" },
-  cafeMenuDesc: { ar:"ساندويتشات، تاكوس، برغر وأطباق", fr:"Sandwichs, tacos, burgers et plats", en:"Sandwiches, tacos, burgers & plates" },
-  snackMenuName: { ar:"قائمة السناك", fr:"Menu Snack", en:"Snack Menu" },
-  snackMenuDesc: { ar:"عصائر، كريب، وافل وحلويات", fr:"Jus, crêpes, gaufres et desserts", en:"Juices, crêpes, waffles & desserts" }
-};
-function t(key){ return (UI[key] && (UI[key][currLang] || UI[key].ar)) || ""; }
-function pick(field){
-  if(field == null) return "";
-  if(typeof field === "string") return field;
-  return field[currLang] || field.ar || field.fr || field.en || "";
-}
-
-/* ---------- themes & backgrounds ---------- */
-const THEMES = {
-  glass:   { label:{ar:"زجاجي برتقالي",fr:"Verre orange",en:"Glass Orange"}, bg:"#14100d", surface:"#241b15", surface2:"#1b1410", cream:"#f6efe6", creamDim:"#b9aa9a", gold:"#ff9a1f", rust:"#f27a0a" },
-  roast:   { label:{ar:"بني محمص",fr:"Brun torréfié",en:"Roasted Brown"}, bg:"#241712", surface:"#33231a", surface2:"#402c20", cream:"#f4ead9", creamDim:"#c9b8a2", gold:"#cc9c58", rust:"#a9522f" },
-  cream:   { label:{ar:"كريمي دافئ",fr:"Crème chaleureux",en:"Warm Cream"}, bg:"#f2e8d8", surface:"#fffaf1", surface2:"#efe1c9", cream:"#3a2a1e", creamDim:"#6b5644", gold:"#a9752f", rust:"#8a3f24" },
-  forest:  { label:{ar:"أخضر داكن",fr:"Vert forêt",en:"Dark Forest"}, bg:"#131f19", surface:"#1c2b22", surface2:"#25382c", cream:"#eef2e8", creamDim:"#aebfb0", gold:"#b8a24a", rust:"#5f7a4f" },
-  night:   { label:{ar:"أزرق منتصف الليل",fr:"Bleu minuit",en:"Midnight Blue"}, bg:"#121a2b", surface:"#1c2740", surface2:"#263352", gold:"#c9a15d", rust:"#2f6f6a", cream:"#eef1f8", creamDim:"#a9b3cc" },
-  rose:    { label:{ar:"وردي الغروب",fr:"Rose crépuscule",en:"Sunset Rose"}, bg:"#241019", surface:"#341826", surface2:"#432032", cream:"#f7e7ef", creamDim:"#d0aec0", gold:"#e0956f", rust:"#c25b7c" },
-  ocean:   { label:{ar:"أزرق المحيط",fr:"Bleu océan",en:"Ocean Blue"}, bg:"#08222b", surface:"#0f313d", surface2:"#154150", cream:"#e8f5f6", creamDim:"#a9c9cd", gold:"#5fc4c0", rust:"#e08e45" },
-  lavender:{ label:{ar:"بنفسجي هادئ",fr:"Lavande",en:"Soft Lavender"}, bg:"#1b1730", surface:"#282143", surface2:"#332a56", cream:"#f1eefc", creamDim:"#bcb2dd", gold:"#c9a6f0", rust:"#7a5fd6" },
-  mint:    { label:{ar:"نعناعي منعش",fr:"Menthe fraîche",en:"Fresh Mint"}, bg:"#f1faf5", surface:"#ffffff", surface2:"#e2f3e9", cream:"#173226", creamDim:"#4d7364", gold:"#2f9e6e", rust:"#1e6e4e" },
-  charcoal:{ label:{ar:"رمادي فحمي",fr:"Charbon",en:"Charcoal"}, bg:"#161616", surface:"#212121", surface2:"#2b2b2b", cream:"#f3f1ec", creamDim:"#b5b0a6", gold:"#d4af6a", rust:"#8f5a3c" },
-  sahara:  { label:{ar:"رملي صحراوي",fr:"Sable du Sahara",en:"Sahara Sand"}, bg:"#2b2013", surface:"#3d2e1c", surface2:"#4c3a23", cream:"#f7ecd8", creamDim:"#d3bd9b", gold:"#e0a83f", rust:"#b5622e" }
-};
-
-const BG_PATTERNS = {
-  beans:    { label:{ar:"حبوب بن",fr:"Grains de café",en:"Coffee Beans"}, className:"pat-beans", opacity:0.05 },
-  none:     { label:{ar:"بدون خلفية",fr:"Aucune",en:"None"}, className:"pat-none", opacity:0 },
-  diagonal: { label:{ar:"خطوط مائلة",fr:"Lignes diagonales",en:"Diagonal Lines"}, className:"pat-diagonal", opacity:0.045 },
-  grid:     { label:{ar:"شبكة رفيعة",fr:"Grille fine",en:"Fine Grid"}, className:"pat-grid", opacity:0.05 },
-  zellige:  { label:{ar:"زليج مغربي",fr:"Zellige marocain",en:"Moroccan Zellige"}, className:"pat-zellige", opacity:0.08 },
-  waves:    { label:{ar:"أمواج ناعمة",fr:"Vagues douces",en:"Soft Waves"}, className:"pat-waves", opacity:0.06 }
-};
-
-/* ---------- helper to build a translated item ---------- */
-function I(id, name_ar, name_fr, name_en, price, desc_ar, desc_fr, desc_en){
-  return { id, name:{ar:name_ar, fr:name_fr, en:name_en}, desc:{ar:desc_ar||"", fr:desc_fr||"", en:desc_en||""}, price, image:"", available:true };
-}
-function C(id, name_ar, name_fr, name_en, items){
-  return { id, name:{ar:name_ar, fr:name_fr, en:name_en}, items, image:"", hidden:false };
-}
-
-const DEFAULT_SNACK = [
-C("boissons","مشروبات","Boissons","Drinks",[I("t121","كوكاكولا","Coca-Cola","Coca-Cola","","","",""),I("t122","بيبسي","Pepsi","Pepsi","","","",""),I("t123","فانتا","Fanta","Fanta","","","",""),I("t124","ميريندا تروبيكال 35cl","Mirinda Tropical 35cl","Mirinda Tropical 35cl","","","",""),I("t125","ليموناضة","Limonade","Lemonade","","","",""),I("t126","آيس تي 50cl","Ice Tea 50cl","Ice Tea 50cl","","","",""),I("t127","أورانجينا 50cl","Orangina 50cl","Orangina 50cl","","","",""),I("t128","ماء معدني","Eau minérale","Mineral Water","","33cl، 50cl، 1.5L","33cl, 50cl, 1.5L","33cl, 50cl, 1.5L")]),
-C("juices","عصائر","Juices","Juices",[I("t129","تروبيكال","Tropicale","Tropical","25 DH","أفوكادو، مانجو، موز، حليب","avocat, mangue, banane, lait","avocado, mango, banana, milk"),I("t130","إكزوتيك","Exotique","Exotic","25 DH","مانجو، كيوي، بابايا، أناناس، برتقال","mangue, kiwi, papaye, ananas, orange","mango, kiwi, papaya, pineapple, orange"),I("t131","ميامي","Miami","Miami","25 DH","فراولة، أناناس، مانجو، موز، برتقال","fraise, ananas, mangue, banane, orange","strawberry, pineapple, mango, banana, orange"),I("t132","تفاح","Pomme","Apple","15 DH","","",""),I("t133","موز","Banane","Banana","15 DH","","",""),I("t134","برتقال","Orange","Orange","15 DH","","",""),I("t135","فراولة","Fraise","Strawberry","15 DH","","",""),I("t136","بابايا","Papaye","Papaya","20 DH","","",""),I("t137","أفوكادو","Avocat","Avocado","20 DH","","",""),I("t138","بانشيه","Panaché","Mixed","20 DH","","",""),I("t139","أناناس","Ananas","Pineapple","23 DH","","",""),I("t140","مانجو","Mangue","Mango","23 DH","","",""),I("t141","كيوي","Kiwi","Kiwi","25 DH","","",""),I("t142","أفوكادو بالفواكه الجافة","Avocat aux Fruits Secs","Avocado with Dried Fruits","25 DH","","",""),I("t143","بانشيه بالفواكه الجافة","Panaché aux Fruits Secs","Mixed Juice with Dried Fruits","25 DH","","",""),I("t144","تويست فود","Twist Food","Twist Food","30 DH","","","")]),
-C("mojitos","موهيتو","Mojitos","Mojitos",[I("t145","ليمون","Citron","Lemon","20 DH","","",""),I("t146","نعناع","Menthe","Mint","20 DH","","",""),I("t147","فراولة","Fraise","Strawberry","22 DH","","",""),I("t148","توت أحمر","Framboise","Raspberry","25 DH","","",""),I("t149","كيوي","Kiwi","Kiwi","25 DH","","",""),I("t150","مانجو","Mangue","Mango","25 DH","","",""),I("t151","بلو كوراساو","Bleu Curaçao","Blue Curaçao","25 DH","","","")]),
-C("crepes","كريب حلو","Crêpes Sucrées","Sweet Crêpes",[I("t152","نوتيلا","Nutella","Nutella","20 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t153","أوريو","Oreo","Oreo","28 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t154","ميلكا","Miilka","Milka","28 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t155","فواكه جافة","Fruits Secs","Fruits Dried","28 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t156","خشخاش","Khachkhach","Poppy","32 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t157","فواكه","Fruits","Fruits","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t158","أوريو + موز","Oreo + Banane","Oreo + Banana","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t159","ميلكا + موز","Miilka + Banane","Milka + Banana","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t160","كيت كات","KitKat","KitKat","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t161","لوتس","Lotus","Lotus","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t162","سنيكرز","Snickers","Snickers","38 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t163","كيندر بوينو","Kinder Bueno","Kinder Bueno","38 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t164","فستق","Pistache","Pistachio","38 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t165","سنيكرز + موز","Snickers + Banane","Snickers + Banana","43 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t166","كيندر بوينو + موز","Kinder Bueno + Banane","Kinder Bueno + Banana","43 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t167","دبي","Dubai","Dubai","48 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t168","تويست فود","Twist Food","Twist Food","58 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH")]),
-C("crepes-sales","كريب مالح","Crêpes Salées","Savory Crêpes",[I("t169","ديك رومي","Dinde","Turkey","","","",""),I("t170","إسكالوب","Escalope","Escalope","","","",""),I("t171","جمبون","Jambon","Ham","","","",""),I("t172","كفتة","Kefta","Kefta","","","",""),I("t173","شاورما","Chawarma","Shawarma","","","","")]),
-C("gaufres","وافل","Gaufres","Waffles",[I("t174","نوتيلا","Nutella","Nutella","20 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t175","أوريو","Oreo","Oreo","28 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t176","ميلكا","Miilka","Milka","28 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t177","فواكه جافة","Fruits Secs","Fruits Dried","28 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t178","خشخاش","Khachkhach","Poppy","32 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t179","فواكه","Fruits","Fruits","33 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t180","أوريو + موز","Oreo + Banane","Oreo + Banana","33 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t181","ميلكا + موز","Miilka + Banane","Milka + Banana","33 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t182","كيندر بوينو","Kinder Bueno","Kinder Bueno","38 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t183","سنيكرز","Snickers","Snickers","38 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t184","سنيكرز + موز","Snickers + Banane","Snickers + Banana","43 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t185","كيندر بوينو + موز","Kinder Bueno + Banane","Kinder Bueno + Banana","43 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH")]),
-C("cookies","كوكيز وكاسات","Cookies & Cups","Cookies & Cups",[I("t186","سكيليت كوكيز","Skillet Cookies","Skillet Cookies","45 DH","","",""),I("t187","كاب لوتس","Cup Lotus","Cup Lotus","38 DH","","",""),I("t188","كاب دبي","Cup Dubai","Cup Dubai","40 DH","","",""),I("t189","بول تويست فود","Bowl Twist Food","Bowl Twist Food","45 DH","","","")]),
-C("desserts","حلويات","Desserts","Desserts",[I("t190","شوكوميسو","Chocomisu","Chocomisu","27 DH","","",""),I("t191","تشيز كيك أوريو","Cheesecake Oreo","Cheesecake Oreo","25 DH","","",""),I("t192","تشيز كيك لوتس","Cheesecake Lotus","Cheesecake Lotus","25 DH","","",""),I("t193","تيراميسو","Tiramisu","Tiramisu","20 DH","","",""),I("t194","حالا أوريو","Hala Oreo","Hala Oreo","27 DH","","",""),I("t195","حالا كيت كات","Hala KitKat","Hala KitKat","27 DH","","",""),I("t196","حالا تويكس","Hala Twix","Hala Twix","27 DH","","",""),I("t197","حالا خشخاش","Hala Khachkhach","Hala Poppy","27 DH","","",""),I("t198","حالا لوتس","Hala Lotus","Hala Lotus","27 DH","","",""),I("t199","زبادي طبيعي","Yaourt Nature","Plain Yogurt","10 DH","","",""),I("t200","زبادي وأفوكادو","Yaourt & Avocat","Yogurt & Avocado","12 DH","","",""),I("t201","سلطة فواكه صغيرة","Salade Fruits Mini","Fruit Salad Mini","22 DH","","",""),I("t202","زبادي بالفواكه صغير","Yaourt aux Fruits Mini","Fruit Yogurt Mini","25 DH","","",""),I("t203","سلطة فواكه كبيرة","Salade Fruits Grande","Fruit Salad Large","30 DH","","",""),I("t204","زبادي بالفواكه كبير","Yaourt aux Fruits Grand","Fruit Yogurt Large","33 DH","","","")])
-];
-const DEFAULT_DATA = {
-  cafeName: "Twist Food", cafeLogo: "", cafeTagline: { ar:"أكادير • كل يوم من 12:00 إلى 02:00", fr:"Agadir • 7j/7 de 12h à 2h", en:"Agadir • Open daily 12:00–02:00" },
-  themeId: "glass", bgId: "none", designV3: true,
-  countdown: { enabled:false, message:{ ar:"الافتتاح قريبًا!", fr:"Ouverture bientôt !", en:"Opening soon!" }, targetDate:"" },
-  menuMeta: { cafe:{ name:{ ar:"قائمة المطعم", fr:"Menu Restaurant", en:"Restaurant Menu" }, image:"" }, snack:{ name:{ ar:"المشروبات والحلويات", fr:"Boissons & Douceurs", en:"Drinks & Sweets" }, image:"" } },
-  snackCategories: DEFAULT_SNACK,
-  categories: [
-C("chicken","الدجاج المحمّر","Poulet rôti","Roasted Chicken",[I("t1","1/4 دجاجة","1/4 poulet","1/4 chicken","28 DH","يقدَّم مع سلطة، أرز، بطاطس مقلية وخبز","Servi avec salade, riz, frites et pain","Served with salad, rice, fries and bread"),I("t2","1/2 دجاجة","1/2 poulet","1/2 chicken","55 DH","يقدَّم مع سلطة، أرز، بطاطس مقلية وخبز","Servi avec salade, riz, frites et pain","Served with salad, rice, fries and bread"),I("t3","دجاجة كاملة","Poulet entier","Whole chicken","100 DH","يقدَّم مع سلطة، أرز، بطاطس مقلية وخبز","Servi avec salade, riz, frites et pain","Served with salad, rice, fries and bread")]),
-C("salades","سلطات","Salades","Salads",[I("t4","ميكست","Mixte","Mixed","20 DH","خس، طماطم، خيار، جزر، بنجر، معكرونة، أرز، تونة، زيتون، مايونيز","laitue, tomate, concombre, carotte, betterave, pâtes, riz, thon, olives, mayonnaise","lettuce, tomato, cucumber, carrot, beetroot, pasta, rice, tuna, olives, mayonnaise"),I("t5","مكسيكية","Mexicaine","Mexican","25 DH","طماطم، أرز، تونة، ذرة، زيتون، مايونيز","tomate, riz, thon, maïs, olives, mayonnaise","tomato, rice, tuna, corn, olives, mayonnaise"),I("t6","إيطالية","Italienne","Italian","25 DH","طماطم، معكرونة، تونة، ذرة، زيتون، مايونيز","tomate, pâtes, thon, maïs, olives, mayonnaise","tomato, pasta, tuna, corn, olives, mayonnaise"),I("t7","نيسواز","Niçoise","Niçoise","30 DH","خس، طماطم، خيار، جزر، بنجر، أرز، تونة، بيض، زيتون، مايونيز","laitue, tomate, concombre, carotte, betterave, riz, thon, œuf, olives, mayonnaise","lettuce, tomato, cucumber, carrot, beetroot, rice, tuna, egg, olives, mayonnaise"),I("t8","سوريمي","Surimi","Surimi","30 DH","طماطم، معكرونة، أرز، سوريمي، تونة، ذرة، زيتون، مايونيز","tomate, pâtes, riz, surimi, thon, maïs, olives, mayonnaise","tomato, pasta, rice, surimi, tuna, corn, olives, mayonnaise"),I("t9","تشيكن","Chicken","Chicken","35 DH","خس، طماطم، جزر، معكرونة، أرز، إسكالوب، تونة، زيتون، مايونيز","laitue, tomate, carotte, pâtes, riz, escalope, thon, olives, mayonnaise","lettuce, tomato, carrot, pasta, rice, escalope, tuna, olives, mayonnaise"),I("t10","سلطة الشيف","Salade du Chef","Chef Salad","40 DH","خس، طماطم، خيار، جزر، بنجر، سوريمي، موزاريلا، أرز، معكرونة","laitue, tomate, concombre, carotte, betterave, surimi, mozzarella, riz, pâtes","lettuce, tomato, cucumber, carrot, beetroot, surimi, mozzarella, rice, pasta"),I("t11","فواكه البحر","Fruits de Mer","Seafood","50 DH","جمبري، سوريمي، أفوكادو، أرز، تونة، ذرة، زيتون، مايونيز","crevettes, surimi, avocat, riz, thon, maïs, olives, mayonnaise","shrimp, surimi, avocado, rice, tuna, corn, olives, mayonnaise"),I("t12","تويست فود","Twist Food","Twist Food","55 DH","أرز، تونة، جمبري، سوريمي، أفوكادو، أناناس، فواكه جافة، موزاريلا، مايونيز","riz, thon, crevettes, surimi, avocat, ananas, fruits secs, mozzarella, mayonnaise","rice, tuna, shrimp, surimi, avocado, pineapple, dried fruits, mozzarella, mayonnaise"),I("t13","إكزوتيك","Exotique","Exotic","60 DH","أفوكادو، أناناس، طماطم كرزية، فاصوليا حمراء، جمبون ديك رومي، جمبري، موزاريلا، سوريمي، صلصة عسل","avocat, ananas, tomates cerises, haricots rouges, jambon de dinde, crevettes, mozzarella, surimi, sauce au miel","avocado, pineapple, cherry tomatoes, red beans, turkey ham, shrimp, mozzarella, surimi, honey sauce")]),
-C("paninis","بانيني","Paninis","Paninis",[I("t14","سجق","Saucisse","Sausage","25 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t15","ديك رومي","Dinde","Turkey","25 / 28 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t16","ناجتس","Nuggets","Nuggets","30 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t17","كفتة","Kefta","Kefta","30 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t18","تشيكن","Chicken","Chicken","30 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t19","شاورما دجاج","Chawarma Poulet","Chicken Shawarma","32 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t20","إسكالوب","Escalope","Escalope","33 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t21","كوردون بلو","Cordon Bleu","Cordon Bleu","35 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t22","دابل إمباكت","Double Impact","Double Impact","35 DH","كفتة + إسكالوب","kefta + escalope","kefta + escalope"),I("t23","غالاكسي","Galaxy","Galaxy","35 DH","ديك رومي + إسكالوب","dinde + escalope","turkey + escalope"),I("t24","برنس","Prince","Prince","35 DH","كفتة + ديك رومي","kefta + dinde","kefta + turkey"),I("t25","كينغ","King","King","38 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage")]),
-C("sandwichs","ساندويتشات","Sandwichs","Sandwiches",[I("t26","ديك رومي","Dinde","Turkey","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t27","كفتة","Kefta","Kefta","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t28","سجق","Saucisse","Sausage","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t29","ناجتس","Nuggets","Nuggets","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t30","تشيكن","Chicken","Chicken","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t31","إسكالوب","Escalope","Escalope","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t32","كوردون بلو","Cordon Bleu","Cordon Bleu","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t33","راديكال ديك رومي","Radical Dinde","Radical Turkey","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t34","دابل إمباكت","Double Impact","Double Impact","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. كفتة + إسكالوب","laitue, tomate, fromage, mayonnaise, frites. kefta + escalope","lettuce, tomato, cheese, mayonnaise, fries. kefta + escalope"),I("t35","غالاكسي","Galaxy","Galaxy","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. ديك رومي + إسكالوب","laitue, tomate, fromage, mayonnaise, frites. dinde + escalope","lettuce, tomato, cheese, mayonnaise, fries. turkey + escalope"),I("t36","راديكال كفتة","Radical Kefta","Radical Kefta","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t37","برنس","Prince","Prince","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. كفتة + ديك رومي","laitue, tomate, fromage, mayonnaise, frites. kefta + dinde","lettuce, tomato, cheese, mayonnaise, fries. kefta + turkey"),I("t38","كينغ","King","King","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. كفتة + ديك رومي + سجق","laitue, tomate, fromage, mayonnaise, frites. kefta + dinde + saucisse","lettuce, tomato, cheese, mayonnaise, fries. kefta + turkey + sausage"),I("t39","ديو","Duo","Duo","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t40","تريو","Trio","Trio","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t41","تويست فود","Twist Food","Twist Food","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t42","أورينتال","Oriental","Oriental","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries")]),
-C("tacos","تاكوس","Tacos","Tacos",[I("t43","ديك رومي","Dinde","Turkey","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t44","كفتة","Kefta","Kefta","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t45","سجق","Saucisse","Sausage","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t46","إسكالوب","Escalope","Escalope","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t47","ناجتس","Nuggets","Nuggets","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t48","كوردون بلو","Cordon Bleu","Cordon Bleu","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t49","تشيكن","Chicken","Chicken","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t50","شاورما دجاج","Chawarma Poulet","Chicken Shawarma","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t51","تونة","Thon","Tuna","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t52","غالاكسي","Galaxy","Galaxy","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). ديك رومي + إسكالوب. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). dinde + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). turkey + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t53","دابل إمباكت","Double Impact","Double Impact","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). كفتة + إسكالوب. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). kefta + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). kefta + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t54","برنس","Prince","Prince","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). كفتة + ديك رومي. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). kefta + dinde. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). kefta + turkey. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t55","ديو","Duo","Duo","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t56","كينغ","King","King","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). كفتة + ديك رومي + سجق. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). kefta + dinde + saucisse. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). kefta + turkey + sausage. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t57","تريو","Trio","Trio","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t58","تويست فود","Twist Food","Twist Food","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t59","أورينتال","Oriental","Oriental","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t60","إكستريم","Extrême","Extreme","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse")]),
-C("wraps","راب هاك","Wraps Hack","Wraps Hack",[I("t61","سجق","Saucisse","Sausage","45 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t62","ديك رومي","Dinde","Turkey","50 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t63","إسكالوب","Escalope","Escalope","50 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t64","ناجتس","Nuggets","Nuggets","50 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t65","تشيكن","Chicken","Chicken","60 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t66","شاورما","Chawarma","Shawarma","58 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t67","ميكس / كينغ","Mix / King","Mix / King","68 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات. كفتة + ديك رومي + سجق","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré. kefta + dinde + saucisse","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese. kefta + turkey + sausage")]),
-C("burgers","برغر","Burgers","Burgers",[I("t68","هامبرغر","Hamburger","Hamburger","","","",""),I("t69","تشيكن برغر","Chicken Burger","Chicken Burger","","","",""),I("t70","تشيكن تشيز","Chicken Cheese","Chicken Cheese","","","",""),I("t71","تشيز برغر","Cheese Burger","Cheeseburger","","","",""),I("t72","إيغ برغر","Egg Burger","Egg Burger","","","",""),I("t73","دابل تشيز","Double Cheese","Double Cheese","","","",""),I("t74","ميكست برغر","Mixte Burger","Mixed Burger","","","",""),I("t75","دابل تشيكن","Double Chicken","Double Chicken","","","",""),I("t76","تربل برغر","Triple Burger","Triple Burger","","","",""),I("t77","تربل ميكست برغر","Triple Mixte Burger","Triple Mixed Burger","","","",""),I("t78","ميغا كفتة","Mega Kefta","Mega Kefta","45 / 58 DH","عادي / دابل","Simple / Double","Single / Double"),I("t79","ميغا تشيكن","Mega Chicken","Mega Chicken","45 / 58 DH","عادي / دابل","Simple / Double","Single / Double")]),
-C("calzones","كالزون","Calzones","Calzones",[I("t80","ديك رومي","Dinde","Turkey","","صلصة طماطم، موزاريلا، فطر، زيتون","sauce tomate, mozzarella, champignons, olives","tomato sauce, mozzarella, mushrooms, olives"),I("t81","كفتة","Kefta","Kefta","","صلصة طماطم، موزاريلا، فطر، زيتون","sauce tomate, mozzarella, champignons, olives","tomato sauce, mozzarella, mushrooms, olives"),I("t82","ميكست","Mixte","Mixed","0 DH","صلصة طماطم، موزاريلا، فطر، زيتون. كفتة + ديك رومي + سجق + إسكالوب","sauce tomate, mozzarella, champignons, olives. kefta + dinde + saucisse + escalope","tomato sauce, mozzarella, mushrooms, olives. kefta + turkey + sausage + escalope")]),
-C("pates","معكرونة","Pâtes","Pasta",[I("t83","نابوليتان","Napolitaine","Napolitana","30 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne"),I("t84","بولونيز","Bolognaise","Bolognese","40 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne"),I("t85","دجاج","Poulet","Chicken","40 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne"),I("t86","فواكه البحر","Fruits de Mer","Seafood","55 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne")]),
-C("bowls","تاكوس باول","Tacos Bowls","Tacos Bowls",[I("t87","ديك رومي","Dinde","Turkey","50 DH","","",""),I("t88","إسكالوب","Escalope","Escalope","50 DH","","",""),I("t89","شاورما","Chawarma","Shawarma","55 DH","","",""),I("t90","غالاكسي","Galaxy","Galaxy","55 DH","ديك رومي + إسكالوب","dinde + escalope","turkey + escalope"),I("t91","سبيسيال","Spécial","Special","60 DH","ديك رومي + إسكالوب + سجق","dinde + escalope + saucisse","turkey + escalope + sausage")]),
-C("crispy","كريسبي رول","Crispy Roll","Crispy Roll",[I("t92","ديك رومي","Dinde","Turkey","55 DH","","",""),I("t93","كفتة","Kefta","Kefta","60 DH","","",""),I("t94","إسكالوب","Escalope","Escalope","55 DH","","",""),I("t95","شاورما","Chawarma","Shawarma","55 DH","","",""),I("t96","كينغ","King","King","60 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage")]),
-C("pasticcio","باستيتشيو","Pasticcio","Pasticcio",[I("t97","جمبون","Jambon","Ham","45 DH","","",""),I("t98","سجق","Saucisse","Sausage","45 DH","","",""),I("t99","ديك رومي","Dinde","Turkey","45 DH","","",""),I("t100","كفتة","Kefta","Kefta","50 DH","","",""),I("t101","كينغ","King","King","60 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage")]),
-C("plats","أطباق","Plats","Plates",[I("t102","سجق","Saucisse","Sausage","45 DH","","",""),I("t103","ديك رومي","Dinde","Turkey","45 DH","","",""),I("t104","كفتة","Kefta","Kefta","50 DH","","",""),I("t105","ناجتس","Nuggets","Nuggets","45 DH","","",""),I("t106","إسكالوب","Escalope","Escalope","45 DH","","",""),I("t107","كوردون بلو","Cordon Bleu","Cordon Bleu","45 DH","","",""),I("t108","شاورما","Chawarma","Shawarma","52 DH","","",""),I("t109","غالاكسي","Galaxy","Galaxy","50 DH","ديك رومي + إسكالوب","dinde + escalope","turkey + escalope"),I("t110","برنس","Prince","Prince","55 DH","كفتة + ديك رومي","kefta + dinde","kefta + turkey"),I("t111","دابل إمباكت","Double Impact","Double Impact","55 DH","كفتة + إسكالوب","kefta + escalope","kefta + escalope"),I("t112","ديو","Duo","Duo","55 DH","","",""),I("t113","كينغ","King","King","60 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage"),I("t114","تريو","Trio","Trio","60 DH","","","")]),
-C("extras","إضافات جانبية","Extras","Extras",[I("t115","بوتاتوس","Potatoes","Potatoes","15 DH","","",""),I("t116","بطاطس مقلية","Frites","Fries","10 DH","","",""),I("t117","5 موزاريلا ستيكس","5 Mozzarella Sticks","5 Mozzarella Sticks","25 DH","","",""),I("t118","حلقات البصل","Onion Rings","Onion Rings","15 DH","","",""),I("t119","5 تشيلي تشيز ناجتس","5 Chili Cheese Nuggets","5 Chili Cheese Nuggets","25 DH","","",""),I("t120","5 ناجتس","5 Nuggets","5 Nuggets","20 DH","","","")]),
-C("supplements","إضافات اختيارية","Suppléments","Add-ons",[I("t205","صلصة حسب الاختيار","Sauce au choix","Sauce of your choice","",""),I("t206","جبن مربعات","Fromage carré","Sliced cheese","",""),I("t207","بيض","Œuf","Egg","",""),I("t208","أفوكادو (ربع)","Avocat (1/4)","Avocado (1/4)","",""),I("t209","سجق","Saucisse","Sausage","",""),I("t210","إسكالوب","Escalope","Escalope","",""),I("t211","بطاطس مقلية","Frites","Fries","",""),I("t212","أرز","Riz","Rice","",""),I("t213","سوريمي","Surimi","Surimi","",""),I("t214","بوتاتوس","Potatoes","Potatoes","",""),I("t215","جبن موزاريلا","Fromage Mozzarella","Mozzarella cheese","",""),I("t216","جمبون ديك رومي مدخن","Jambon Dinde Fumé","Smoked turkey ham","",""),I("t217","تونة","Thon","Tuna","",""),I("t218","كفتة","Kefta","Kefta","",""),I("t219","ديك رومي","Dinde","Turkey","",""),I("t220","كوردون بلو","Cordon Bleu","Cordon Bleu","",""),I("t221","ناجتس (5)","Nuggets (5)","Nuggets (5)","","")])
-  ]
-};
-
-let menuData = null;
-let activeMenu = null; // null = chooser screen, 'cafe' | 'snack'
-function cats(){ return activeMenu === "snack" ? menuData.snackCategories : menuData.categories; }
-function setCats(arr){ if(activeMenu === "snack") menuData.snackCategories = arr; else menuData.categories = arr; }
-let isAdmin = false;
-let activeCatId = null;
-let editingItem = { catId: null, itemId: null };
-let editingCat = null; // null = adding new category, else id of category being edited
-let currentImageTarget = null; // {type:'item'|'category'|'logo', catId, itemId}
-let itemModalTab = "ar";
-let catModalTab = "ar";
-let headerModalTab = "ar";
-
-const $ = (id) => document.getElementById(id);
-
-function showToast(msg){
-  const el = $("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  setTimeout(()=> el.classList.remove("show"), 1800);
-}
-
-function applyTheme(){
-  const theme = THEMES[menuData.themeId] || THEMES.roast;
-  const root = document.documentElement.style;
-  root.setProperty("--bg", theme.bg);
-  root.setProperty("--surface", theme.surface);
-  root.setProperty("--surface-2", theme.surface2);
-  root.setProperty("--cream", theme.cream);
-  root.setProperty("--cream-dim", theme.creamDim);
-  root.setProperty("--gold", theme.gold);
-  root.setProperty("--rust", theme.rust);
-
-  const bg = BG_PATTERNS[menuData.bgId] || BG_PATTERNS.beans;
-  const tex = $("bgTexture");
-  tex.className = "bg-texture " + bg.className;
-  root.setProperty("--tex-opacity", bg.opacity);
-  applyCustomBg();
-}
-
-function applyLang(){
-  document.documentElement.lang = currLang;
-  document.documentElement.dir = LANG_META[currLang].dir;
-  $("langBtn").textContent = LANG_META[currLang].short;
-  $("langBtn").title = t("langBtnTitle");
-  $("themeBtn").title = t("appearanceTitle");
-  $("lockBtn").title = "";
-  $("choiceTitle").textContent = t("chooseMenuTitle");
-  $("heroLine").innerHTML = escapeHtml(t("heroA")) + "<br><span class=\"hl\">" + escapeHtml(t("heroB")) + "</span>";
-  $("searchInput").placeholder = t("searchPlaceholder");
-  $("menuNameModalTitle").textContent = t("menuNameModalTitle");
-  $("menuNameHint").textContent = t("menuNameHint");
-  $("cancelMenuNameBtn").textContent = t("cancel");
-  $("saveMenuNameBtn").textContent = t("save");
-  $("countdownBtn").title = t("countdownTitle");
-  $("countdownModalTitle").textContent = t("countdownModalTitle");
-  $("cdEnabledLabel").textContent = t("cdEnabledLabel");
-  $("cdDateLabel").textContent = t("cdDateLabel");
-  $("cdHint").textContent = t("cdHint");
-  $("cancelCountdownBtn").textContent = t("cancel");
-  $("saveCountdownBtn").textContent = t("save");
-  $("adminBannerText").textContent = t("editModeOn");
-  $("editHeaderBtn").textContent = t("editHeaderBtn");
-  $("addCatBtn").textContent = t("addCategory");
-  $("delCatBtn").textContent = t("deleteCategory");
-  $("fPriceLabel").textContent = t("priceLabel");
-  $("fPrice").placeholder = t("pricePlaceholder");
-  $("fAvailableLabel").textContent = t("availableLabel");
-  $("imgHint").textContent = t("imgHint");
-  $("langHintItem").textContent = t("langHintItem");
-  $("cancelItemBtn").textContent = t("cancel");
-  $("saveItemBtn").textContent = t("save");
-  $("passModalTitle").textContent = t("ownerLoginTitle");
-  $("passLabel").textContent = t("passwordLabel");
-  $("cancelPassBtn").textContent = t("cancel");
-  $("confirmPassBtn").textContent = t("login");
-  $("catModalTitle").textContent = editingCat ? t("catModalTitleEdit") : t("catModalTitle");
-  $("catImgHint").textContent = t("catImgHint");
-  $("langHintCat").textContent = t("langHintCat");
-  $("cancelCatBtn").textContent = t("cancel");
-  $("saveCatBtn").textContent = t("save");
-  $("headerModalTitle").textContent = t("headerModalTitle");
-  $("hNameLabel").textContent = t("cafeNameLabel");
-  $("cancelHeaderBtn").textContent = t("cancel");
-  $("saveHeaderBtn").textContent = t("save");
-  $("appearanceModalTitle").textContent = t("appearanceTitle");
-  $("colorsLabel").textContent = t("colorsLabel");
-  $("bgLabel").textContent = t("bgLabel");
-  $("closeThemeBtn").textContent = t("close");
-  $("customBgLabel").textContent = t("customBg");
-  $("nameColorLabel").textContent = t("nameColorsLabel");
-  $("logoSizeLabel").textContent = t("logoSizeLabel");
-  $("syncBtn").textContent = t("syncBtn");
-  $("hideNameLabel").textContent = t("hideNameLabel");
-  $("hideTagLabel").textContent = t("hideTagLabel");
-  $("socialsLabel").textContent = t("socialsLabel");
-  $("socialHint").textContent = t("socialHint");
-  [["emailLabel","emailLabel"],["catSchedLabel","catSchedLabel"],["fAutoReturnLabel","autoReturnLabel"],["curSectionLabel","curSectionLabel"],["curEnabledLabel","curEnabledLabel"],["reviewLabel","reviewLabel"],["offerBtn","offerBtn"],["offerModalTitle","offerModalTitle"],["offEnabledLabel","offerEnabled"],["offCodeLabel","offerCode"],["offFromLabel","offerFrom"],["offToLabel","offerTo"],["offShowHint","offerHint"],["offCopyBtn","offerCopy"]].forEach(p=>{ $(p[0]).textContent = t(p[1]); });
-  $("cancelOfferBtn").textContent = t("cancel"); $("saveOfferBtn").textContent = t("save"); $("offCloseBtn").textContent = t("close");
-  ["Ar","Fr","En"].forEach(L=>{ $("offTitle"+L).placeholder = t("offerTitlePh"); $("offText"+L).placeholder = t("offerTextPh"); });
-  $("tagColorLabel").textContent = t("tagColorsLabel");
-  $("bgColorReset").textContent = t("bgColorReset");
-  $("bgImgBtn").textContent = t("bgImgBtn");
-  $("bgImgRemove").textContent = t("bgImgRemove");
-  $("bgBlurLabel").textContent = t("bgBlurLabel");
-}
-
-async function loadLangPref(){
-  try{
-    const saved = localStorage.getItem(LANG_KEY);
-    if(saved && LANGS.includes(saved)) currLang = saved;
-  }catch(e){ /* no preference saved yet */ }
-}
-async function saveLangPref(){
-  try{ localStorage.setItem(LANG_KEY, currLang); }catch(e){}
-}
-
-function normalizeMenuData(md){
-  if(!md.themeId) md.themeId = "sahara";
-  if(!md.designV3){ md.designV3 = true; md.themeId = "glass"; md.bgId = "none"; }
-  if(!md.bgCustom) md.bgCustom = { color:"", image:"", blur:12 };
-  if(!md.bgId) md.bgId = "zellige";
-  if(md.cafeLogo === undefined) md.cafeLogo = "";
-  if(!md.menuMeta) md.menuMeta = {};
-  ["cafe","snack"].forEach(k=>{
-    if(!md.menuMeta[k]) md.menuMeta[k] = { name:{ ar:"", fr:"", en:"" }, image:"" };
-  });
-  if(!md.snackCategories) md.snackCategories = JSON.parse(JSON.stringify(DEFAULT_SNACK));
-  if(!md.countdown) md.countdown = { enabled:false, message:{ ar:"الافتتاح قريبًا!", fr:"Ouverture bientôt !", en:"Opening soon!" }, targetDate:"" };
-  (md.categories || []).concat(md.snackCategories || []).forEach(c=>{
-    if(c.image === undefined) c.image = "";
-    if(c.hidden === undefined) c.hidden = false;
-  });
-  return md;
-}
-
-function visibleCategories(){
-  return isAdmin ? cats() : cats().filter(catVisible);
-}
-async function moveCategory(catId, direction){
-  const idx = cats().findIndex(c=>c.id===catId);
-  if(idx === -1) return;
-  const newIdx = idx + direction;
-  if(newIdx < 0 || newIdx >= cats().length) return;
-  const [cat] = cats().splice(idx, 1);
-  cats().splice(newIdx, 0, cat);
-  render();
-  await saveData();
-}
-
-async function loadData(){
-  await loadLangPref();
-  try{
-    const { data, error } = await sbClient
-      .from("menu_data")
-      .select("data")
-      .eq("id", MENU_ROW_ID)
-      .maybeSingle();
-    if(error) throw error;
-    if(data && data.data && Object.keys(data.data).length){
-      menuData = normalizeMenuData(data.data);
-    } else {
-      menuData = normalizeMenuData(DEFAULT_DATA);
-      await saveData(false);
-    
+  toastSaveFailedImg: { ar:"تعذّر الحفظ، الصورة قد تكون كبيرة الحجم", fr:"Échec de l'enregistrement, l'image est peut-être trop lourde", en:"Save failed, the image may be too lar
