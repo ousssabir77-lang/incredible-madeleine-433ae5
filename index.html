@@ -524,11 +524,25 @@
   .review-wrap{ position:relative; z-index:2; display:flex; justify-content:center; padding:10px 20px 30px; }
   .review-btn{ padding:12px 22px; border-radius:999px; background:linear-gradient(135deg,#ffa62e,#f27a0a); color:#fff; font-weight:900; text-decoration:none; font-size:.95rem; box-shadow:var(--shadow); }
   .item-price2{ display:block; font-size:.7rem; color:var(--cream-dim); font-weight:700; direction:ltr; }
+  /* ===== liquid glass ===== */
+  body.liquid{ background: radial-gradient(420px 420px at 12% 10%, color-mix(in srgb, var(--gold) 60%, transparent), transparent 70%), radial-gradient(520px 520px at 92% 28%, rgba(90,120,255,.5), transparent 70%), radial-gradient(480px 480px at 28% 82%, rgba(255,70,120,.42), transparent 70%), radial-gradient(500px 500px at 88% 96%, rgba(0,200,190,.4), transparent 70%), var(--bg); background-attachment: fixed; }
+  body.liquid .item-card, body.liquid .cat-btn, body.liquid .menu-pill, body.liquid .choice-card, body.liquid .countdown-banner, body.liquid .search-box, body.liquid .social-btn, body.liquid .icon-btn, body.liquid .lang-btn, body.liquid .cat-arrow, body.liquid .review-btn{
+    background: linear-gradient(135deg, rgba(255,255,255,.24), rgba(255,255,255,.05) 45%, rgba(255,255,255,.13));
+    -webkit-backdrop-filter: blur(10px) saturate(1.8) brightness(1.1); backdrop-filter: blur(10px) saturate(1.8) brightness(1.1);
+    border: 1px solid rgba(255,255,255,.38);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), inset 0 -1.5px 0 rgba(255,255,255,.2), inset 1.5px 0 0 rgba(255,255,255,.28), inset -1.5px 0 0 rgba(255,255,255,.12), inset 0 0 26px rgba(255,255,255,.09), 0 12px 32px rgba(0,0,0,.35);
+  }
+  body.liquid .cat-btn.active, body.liquid .menu-pill.active{ background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 85%, transparent), color-mix(in srgb, var(--rust) 55%, transparent)); color:#fff; }
+  body.liquid .modal{ background: linear-gradient(135deg, rgba(40,32,28,.74), rgba(20,16,14,.66)); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); border:1px solid rgba(255,255,255,.3); }
+  body.liquid.refract .cat-btn, body.liquid.refract .menu-pill, body.liquid.refract .choice-card, body.liquid.refract .countdown-banner, body.liquid.refract .social-btn, body.liquid.refract .icon-btn, body.liquid.refract .lang-btn, body.liquid.refract .cat-arrow{ -webkit-backdrop-filter: blur(5px) saturate(1.9) url(#liquidRefract); backdrop-filter: blur(5px) saturate(1.9) url(#liquidRefract); }
+  body.liquid .item-card, body.liquid .cat-btn, body.liquid .menu-pill, body.liquid .choice-card, body.liquid .countdown-banner, body.liquid .search-box, body.liquid .social-btn, body.liquid .icon-btn, body.liquid .lang-btn, body.liquid .cat-arrow, body.liquid .review-btn{ background: linear-gradient(135deg, rgba(255,255,255,var(--lg-a1,.1)), rgba(255,255,255,var(--lg-a2,.02)) 45%, rgba(255,255,255,var(--lg-a3,.06))); -webkit-backdrop-filter: blur(var(--lg-blur,2px)) saturate(1.5); backdrop-filter: blur(var(--lg-blur,2px)) saturate(1.5); border:1px solid rgba(255,255,255,.45); }
+  body.liquid.refract .item-card, body.liquid.refract .cat-btn, body.liquid.refract .menu-pill, body.liquid.refract .choice-card, body.liquid.refract .countdown-banner, body.liquid.refract .search-box, body.liquid.refract .social-btn, body.liquid.refract .icon-btn, body.liquid.refract .lang-btn, body.liquid.refract .cat-arrow, body.liquid.refract .review-btn{ -webkit-backdrop-filter: blur(var(--lg-blur,2px)) saturate(1.5); backdrop-filter: blur(var(--lg-blur,2px)) saturate(1.5); }
 </style>
 </head>
 <body class="on-landing">
 <div class="bg-texture pat-beans" id="bgTexture"></div>
 <div class="bg-image-layer" id="bgImageLayer"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="liquidRefract" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="3" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter></defs></svg>
 
 <header>
   <div class="header-btns">
@@ -740,6 +754,11 @@
       <button type="button" class="mini-btn danger" id="bgImgRemove"></button>
     </div>
     <div class="field"><label id="bgBlurLabel"></label><input id="bgBlurInput" type="range" min="0" max="30" value="12" style="width:100%"></div>
+    <div class="section-label" id="liquidSectionLabel"></div>
+    <div class="field checkbox-row"><input id="liquidInput" type="checkbox"><label style="margin:0" id="liquidLabel" for="liquidInput"></label></div>
+    <div class="hint" id="liquidHint"></div>
+    <div class="field"><label id="liquidClearLabel"></label><input id="liquidClearInput" type="range" min="0" max="100" value="80" style="width:100%"></div>
+    <div class="field"><label id="liquidRefractLabel"></label><input id="liquidRefractInput" type="range" min="0" max="100" value="60" style="width:100%"></div>
     <div class="modal-actions">
       <button class="btn btn-secondary" id="closeThemeBtn">إغلاق</button>
     </div>
@@ -833,11 +852,16 @@
 <script>
 // owner login uses Supabase Auth (email + password)
 const LANG_KEY = "cafe-lang-pref-demo";
+const DEMO_MODE = true; // true = admin opens without login and changes are NOT saved
 
 /* ---------- Supabase config ---------- */
 const SUPABASE_URL = "https://fxvdlnfhuwygfnrmetdy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_CrFOEfoh0OPYHAZWxg9S3Q_EsFgdVIJ";
 const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+if(DEMO_MODE){
+  const _urls = {};
+  sbClient.storage.from = ()=>({ upload: async (p, b)=>{ _urls[p] = URL.createObjectURL(b); return { error:null }; }, getPublicUrl: p=>({ data:{ publicUrl:_urls[p] } }) });
+}
 const MENU_ROW_ID = 3;
 const IMAGES_BUCKET = "menu-images";
 
@@ -942,6 +966,12 @@ const UI = {
   offerHint: { ar:"أظهر هذا الكود للكاشير", fr:"Montrez ce code au caissier", en:"Show this code to the cashier" },
   offerCopy: { ar:"نسخ الكود", fr:"Copier le code", en:"Copy code" },
   offerCopied: { ar:"تم النسخ", fr:"Copié", en:"Copied" },
+  liquidClear: { ar:"مستوى الشفافية (يمين = أكثر شفافية)", fr:"Transparence (droite = plus transparent)", en:"Transparency (right = clearer)" },
+  liquidRefract: { ar:"شدة الانكسار (0 = إيقاف، أخف على الجوال)", fr:"Réfraction (0 = désactivée)", en:"Refraction (0 = off, lighter on phones)" },
+  liquidSection: { ar:"الزجاج السائل (Liquid Glass)", fr:"Verre liquide (Liquid Glass)", en:"Liquid Glass" },
+  liquidLabel: { ar:"تفعيل الزجاج السائل", fr:"Activer le verre liquide", en:"Enable liquid glass" },
+  liquidHint: { ar:"زجاج لامع بانكسار حقيقي على Chrome وأندرويد، وزجاج ناعم على باقي المتصفحات. يظهر أجمل فوق خلفية ملوّنة.", fr:"Verre brillant avec réfraction réelle sur Chrome/Android, verre doux ailleurs. Plus beau sur un fond coloré.", en:"Shiny glass with real refraction on Chrome/Android, soft glass elsewhere. Looks best over a colorful background." },
+  demoNote: { ar:"وضع تجريبي: جرّب كل شيء لكن التعديلات لا تُحفظ", fr:"Mode démo : essayez tout, rien n'est enregistré", en:"Demo mode: try everything, nothing is saved" },
   socialsLabel: { ar:"روابط التواصل (تظهر كشعارات فقط)", fr:"Réseaux sociaux (logos uniquement)", en:"Social links (logos only)" },
   socialHint: { ar:"اكتب الرابط أو اسم الحساب (أو الرقم للواتساب والهاتف)، واترك الحقل فارغًا لإخفاء الشعار.", fr:"Lien ou nom du compte (ou numéro pour WhatsApp et téléphone). Laissez vide pour masquer.", en:"Link or account name (or number for WhatsApp and phone). Leave empty to hide." },
   syncBtn: { ar:"تحديث الترجمات والأوصاف", fr:"Mettre à jour traductions et descriptions", en:"Update translations & descriptions" },
@@ -1054,6 +1084,9 @@ function applyTheme(){
   const tex = $("bgTexture");
   tex.className = "bg-texture " + bg.className;
   root.setProperty("--tex-opacity", bg.opacity);
+  document.body.classList.toggle("liquid", !!menuData.liquid);
+  applyLiquidVars();
+  document.body.classList.toggle("refract", !!menuData.liquid && !!(window.CSS && CSS.supports && CSS.supports("backdrop-filter", "url(#liquidRefract)")));
   applyCustomBg();
 }
 
@@ -1078,7 +1111,7 @@ function applyLang(){
   $("cdHint").textContent = t("cdHint");
   $("cancelCountdownBtn").textContent = t("cancel");
   $("saveCountdownBtn").textContent = t("save");
-  $("adminBannerText").textContent = t("editModeOn");
+  $("adminBannerText").textContent = t(DEMO_MODE ? "demoNote" : "editModeOn");
   $("editHeaderBtn").textContent = t("editHeaderBtn");
   $("addCatBtn").textContent = t("addCategory");
   $("delCatBtn").textContent = t("deleteCategory");
@@ -1115,6 +1148,7 @@ function applyLang(){
   $("socialsLabel").textContent = t("socialsLabel");
   $("socialHint").textContent = t("socialHint");
   [["emailLabel","emailLabel"],["catSchedLabel","catSchedLabel"],["fAutoReturnLabel","autoReturnLabel"],["curSectionLabel","curSectionLabel"],["curEnabledLabel","curEnabledLabel"],["reviewLabel","reviewLabel"],["offerBtn","offerBtn"],["offerModalTitle","offerModalTitle"],["offEnabledLabel","offerEnabled"],["offCodeLabel","offerCode"],["offFromLabel","offerFrom"],["offToLabel","offerTo"],["offShowHint","offerHint"],["offCopyBtn","offerCopy"]].forEach(p=>{ $(p[0]).textContent = t(p[1]); });
+  $("liquidSectionLabel").textContent = t("liquidSection"); $("liquidLabel").textContent = t("liquidLabel"); $("liquidHint").textContent = t("liquidHint"); $("liquidClearLabel").textContent = t("liquidClear"); $("liquidRefractLabel").textContent = t("liquidRefract");
   $("cancelOfferBtn").textContent = t("cancel"); $("saveOfferBtn").textContent = t("save"); $("offCloseBtn").textContent = t("close");
   ["Ar","Fr","En"].forEach(L=>{ $("offTitle"+L).placeholder = t("offerTitlePh"); $("offText"+L).placeholder = t("offerTextPh"); });
   $("tagColorLabel").textContent = t("tagColorsLabel");
@@ -1195,6 +1229,7 @@ async function loadData(){
 }
 
 async function saveData(toast=true){
+  if(DEMO_MODE){ if(toast) showToast(t("toastSaved")); return; }
   try{
     const { error } = await sbClient
       .from("menu_data")
@@ -1241,6 +1276,7 @@ function render(){
   renderItems();
   applySearch();
   renderCountdownBanner();
+  requestAnimationFrame(applyLiquidFilters);
 }
 let syncArmed = false;
 async function syncDefaults(){
@@ -2171,8 +2207,70 @@ $("themeBtn").onclick = ()=>{
   renderThemeGrid(); renderBgGrid();
   $("bgColorInput").value = menuData.bgCustom.color || (THEMES[menuData.themeId] || THEMES.roast).bg;
   $("bgBlurInput").value = menuData.bgCustom.blur;
+  $("liquidInput").checked = !!menuData.liquid;
+  $("liquidClearInput").value = lgVal("liquidClear", 80); $("liquidRefractInput").value = lgVal("liquidRefract", 60);
   $("themeOverlay").classList.add("show");
 };
+const LG_SEL = ".item-card, .cat-btn, .menu-pill, .choice-card, .countdown-banner, .search-box, .social-btn, .icon-btn, .lang-btn, .cat-arrow, .review-btn";
+const lgMaps = {}; let lgT = null;
+function lgVal(k, d){ const v = menuData && menuData[k]; return (v === undefined || v === null) ? d : v; }
+function applyLiquidVars(){
+  const c = lgVal("liquidClear", 80) / 100, r = document.documentElement.style, a = 0.02 + 0.3 * (1 - c);
+  r.setProperty("--lg-a1", a.toFixed(3)); r.setProperty("--lg-a2", (a*0.25).toFixed(3)); r.setProperty("--lg-a3", (a*0.55).toFixed(3));
+  r.setProperty("--lg-blur", ((1 - c) * 10).toFixed(1) + "px");
+}
+function lgMap(w, h, r, bez){
+  const key = [w,h,r,bez].join("x"); if(lgMaps[key]) return lgMaps[key];
+  const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+  const cx = cv.getContext("2d"), im = cx.createImageData(w, h), d = im.data;
+  for(let j = 0; j < h; j++) for(let i = 0; i < w; i++){
+    const px = i + .5 - w/2, py = j + .5 - h/2;
+    const qx = Math.abs(px) - (w/2 - r), qy = Math.abs(py) - (h/2 - r);
+    const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+    const depth = -(Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - r);
+    let dx = 0, dy = 0;
+    if(depth >= 0 && depth < bez){
+      const m = Math.pow(1 - depth / bez, 2); let nx, ny;
+      if(ox > 0 || oy > 0){ const L = Math.hypot(ox, oy) || 1; nx = Math.sign(px) * ox / L; ny = Math.sign(py) * oy / L; }
+      else if(qx > qy){ nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+      dx = -nx * m; dy = -ny * m;
+    }
+    const k = (j * w + i) * 4; d[k] = 128 + dx * 127; d[k+1] = 128 + dy * 127; d[k+2] = 128; d[k+3] = 255;
+  }
+  cx.putImageData(im, 0, 0);
+  return (lgMaps[key] = cv.toDataURL());
+}
+function lgFilter(w, h, r, bez, scale){
+  const id = "lg-" + [w,h,r,bez,scale].join("-");
+  if(document.getElementById(id)) return id;
+  const tmp = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const ch = [["R",1,[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0]],["G",1.07,[0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0]],["B",1.14,[0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,0]]];
+  tmp.innerHTML = `<filter id="${id}" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}" color-interpolation-filters="sRGB"><feImage href="${lgMap(w,h,r,bez)}" x="0" y="0" width="${w}" height="${h}" result="m"/>`
+    + ch.map(c=>`<feDisplacementMap in="SourceGraphic" in2="m" scale="${(scale*c[1]).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="d${c[0]}"/><feColorMatrix in="d${c[0]}" type="matrix" values="${c[2].join(" ")}" result="c${c[0]}"/>`).join("")
+    + `<feBlend in="cR" in2="cG" mode="screen" result="rg"/><feBlend in="rg" in2="cB" mode="screen"/></filter>`;
+  document.getElementById("liquidRefract").parentNode.appendChild(tmp.firstChild);
+  return id;
+}
+function applyLiquidFilters(){
+  const refr = lgVal("liquidRefract", 60);
+  const ok = document.body.classList.contains("liquid") && document.body.classList.contains("refract") && refr > 0;
+  document.querySelectorAll(LG_SEL).forEach(el=>{
+    if(!ok){ if(el.dataset.lg){ el.style.backdropFilter = ""; el.style.webkitBackdropFilter = ""; delete el.dataset.lg; } return; }
+    const w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    if(w < 24 || h < 24) return;
+    const r = Math.round(Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 16, w/2, h/2));
+    const bez = Math.round(Math.min(26, Math.min(w, h) * .35));
+    const id = lgFilter(w, h, r, bez, Math.round(refr * .55 / 4) * 4);
+    const v = `blur(var(--lg-blur,2px)) saturate(1.5) url(#${id})`;
+    el.style.backdropFilter = v; el.style.webkitBackdropFilter = v; el.dataset.lg = "1";
+  });
+}
+$("liquidClearInput").addEventListener("input", e=>{ menuData.liquidClear = +e.target.value; applyLiquidVars(); });
+$("liquidClearInput").addEventListener("change", ()=> saveData(false));
+$("liquidRefractInput").addEventListener("input", e=>{ menuData.liquidRefract = +e.target.value; clearTimeout(lgT); lgT = setTimeout(applyLiquidFilters, 120); });
+$("liquidRefractInput").addEventListener("change", ()=> saveData(false));
+window.addEventListener("resize", ()=>{ clearTimeout(lgT); lgT = setTimeout(applyLiquidFilters, 250); });
+$("liquidInput").onchange = async ()=>{ menuData.liquid = $("liquidInput").checked; applyTheme(); applyLiquidFilters(); await saveData(); };
 $("closeThemeBtn").onclick = ()=> $("themeOverlay").classList.remove("show");
 
 /* ---- countdown modal ---- */
@@ -2224,6 +2322,7 @@ $("lockBtn").onclick = ()=>{
   lockTapTimer = setTimeout(()=>{ lockTaps = 0; }, 900);
   if(lockTaps < 3) return;
   lockTaps = 0;
+  if(DEMO_MODE){ enterAdmin(); showToast(t("demoNote")); return; }
   $("passInput").value = "";
   $("passOverlay").classList.add("show");
   setTimeout(()=> $("passInput").focus(), 50);
