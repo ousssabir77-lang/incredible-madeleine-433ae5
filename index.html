@@ -1,803 +1,1203 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" id="htmlRoot">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ليلة المافيا — لعبة المقهى</title>
-
-<!-- Firebase (real backend — works on GitHub Pages / any hosting) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
+<title>Twist Food | المنيو</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap');
-:root{
-  --bg:#15110c; --bgSoft:#1d1712; --card:#241c15; --cardBorder:#3a2d1f;
-  --lantern:#d9a441; --lanternSoft:#f0c876; --blood:#8b2b2b; --bloodBright:#b8433a;
-  --cream:#f2e7d4; --muted:#9c8f77; --green:#5c8a5c;
-}
-*{box-sizing:border-box;}
-html,body{height:100%;}
-body{
-  margin:0; min-height:100vh; font-family:'Tajawal',sans-serif; color:var(--cream);
-  background:radial-gradient(ellipse at 50% -10%, #2a2116 0%, var(--bg) 55%);
-  background-size:cover; background-position:center; background-attachment:fixed;
-  transition:background-image .4s ease;
-}
-.wrap{max-width:440px; margin:0 auto; padding:24px 16px;}
-h1,h2,.display{font-family:'Cairo',sans-serif;}
-.center{text-align:center;}
-.muted{color:var(--muted);}
-.small{font-size:12px;}
-.card{background:rgba(36,28,21,.92); border:1px solid var(--cardBorder); border-radius:14px; padding:16px; margin-bottom:14px; backdrop-filter:blur(2px);}
-.btn{display:block; width:100%; padding:14px; border-radius:10px; font-weight:800; font-size:14px; border:none; cursor:pointer; margin-bottom:10px; transition:transform .1s;}
-.btn:active{transform:scale(.97);}
-.btn:disabled{opacity:.4; cursor:not-allowed;}
-.btn-primary{background:var(--lantern); color:#1a1206;}
-.btn-danger{background:var(--blood); color:var(--cream);}
-.btn-ghost{background:transparent; color:var(--cream); border:1px solid var(--cardBorder);}
-.input{width:100%; padding:12px; border-radius:10px; background:var(--bgSoft); border:1px solid var(--cardBorder); color:var(--cream); font-family:'Tajawal',sans-serif; font-size:14px; margin-bottom:12px;}
-.input[type=color]{padding:4px; height:44px; cursor:pointer;}
-.label{font-size:12px; color:var(--muted); margin-bottom:4px; display:block;}
-.badge{display:inline-block; font-size:11px; font-weight:800; padding:5px 10px; border-radius:999px;}
-.pill{font-size:12px; font-weight:800; padding:7px 14px; border-radius:999px; border:1px solid var(--cardBorder); background:var(--bgSoft); color:var(--cream); cursor:pointer; margin:0 4px 8px 0;}
-.pill.active{color:#fff;}
-.row{display:flex; align-items:center; justify-content:space-between;}
-.flexwrap{display:flex; flex-wrap:wrap; gap:0;}
-.flicker{animation:flicker 3.2s ease-in-out infinite;}
-@keyframes flicker{0%,100%{opacity:1}50%{opacity:.85}}
-.pulse{animation:pulse 2s ease-out infinite;}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,164,65,.35)}50%{box-shadow:0 0 0 10px rgba(217,164,65,0)}}
-.landing-opt{display:block; width:100%; text-align:right; padding:20px; border-radius:14px; background:rgba(36,28,21,.92); border:1px solid var(--cardBorder); margin-bottom:12px; cursor:pointer; color:var(--cream); font-family:'Tajawal',sans-serif;}
-.landing-opt.host{border-color:rgba(217,164,65,.4);}
-.card3d{cursor:pointer; user-select:none; perspective:1000px; height:220px;}
-.card3d-inner{position:relative; width:100%; height:100%; transition:transform .5s; transform-style:preserve-3d;}
-.card3d.flipped .card3d-inner{transform:rotateY(180deg);}
-.card3d-face{position:absolute; inset:0; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; padding:16px 20px; backface-visibility:hidden; background-size:cover; background-position:center;}
-.card3d-back{background-color:var(--card); border:1px solid rgba(217,164,65,.35);}
-.card3d-front{transform:rotateY(180deg);}
-.qrbox{background:#fff; border-radius:10px; padding:8px; display:flex; justify-content:center;}
-.dot{width:12px; height:12px; border-radius:999px; background:var(--lantern); margin:0 auto;}
-.stepper{display:flex; align-items:center; gap:8px;}
-.stepper button{width:26px; height:26px; border-radius:6px; background:var(--bgSoft); border:1px solid var(--cardBorder); color:var(--cream); cursor:pointer;}
-.role-line{display:flex; justify-content:space-between; font-size:13px; padding:3px 0;}
-.err{color:var(--bloodBright); font-size:12px; margin-bottom:10px;}
-.ok{color:var(--green); font-size:12px; margin-bottom:10px;}
-.logo{max-height:44px; max-width:160px; display:block; margin:0 auto 10px;}
-.dropzone{border:2px dashed var(--cardBorder); border-radius:12px; padding:12px; text-align:center; cursor:pointer; position:relative; background:var(--bgSoft); margin-bottom:10px;}
-.dropzone.drag{border-color:var(--lantern); background:rgba(217,164,65,.1);}
-.dropzone img.preview{max-height:64px; max-width:100%; border-radius:8px; display:block; margin:0 auto 6px; object-fit:cover;}
-.dropzone .dz-label{font-size:11px; color:var(--muted);}
-.dropzone .dz-remove{position:absolute; top:5px; left:5px; background:rgba(139,43,43,.9); color:#fff; border:none; width:20px; height:20px; border-radius:50%; font-size:12px; cursor:pointer; line-height:18px; z-index:2;}
-.role-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
-.role-grid .dropzone{padding:8px; margin-bottom:0;}
-.role-grid .dz-label{font-size:10px;}
-.connstat{position:fixed; top:8px; left:8px; font-size:10px; padding:3px 8px; border-radius:999px; z-index:50;}
+  :root{
+    --bg:#241712;
+    --surface:#33231a;
+    --surface-2:#402c20;
+    --cream:#f4ead9;
+    --cream-dim:#c9b8a2;
+    --gold:#cc9c58;
+    --rust:#a9522f;
+    --line: rgba(244,234,217,0.12);
+    --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    --tex-opacity: 0.05;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{ scroll-behavior:smooth; }
+  body{
+    background: radial-gradient(1200px 600px at 50% -10%, color-mix(in srgb, var(--surface) 60%, var(--bg)) 0%, var(--bg) 55%);
+    color: var(--cream);
+    font-family: 'Tajawal', sans-serif;
+    min-height:100vh;
+    padding-bottom: 60px;
+    transition: background .4s ease, color .4s ease;
+  }
+  .bg-texture{
+    position:fixed; inset:0; pointer-events:none; opacity: var(--tex-opacity); z-index:0;
+    background-repeat: repeat;
+    transition: opacity .4s ease;
+  }
+  .bg-texture.pat-beans{
+    background-image: radial-gradient(circle at 20% 30%, #000 2px, transparent 2px),
+                       radial-gradient(circle at 70% 60%, #000 2px, transparent 2px),
+                       radial-gradient(circle at 40% 80%, #000 2px, transparent 2px);
+    background-size: 120px 120px;
+  }
+  .bg-texture.pat-diagonal{
+    background-image: repeating-linear-gradient(45deg, #000 0 2px, transparent 2px 22px);
+  }
+  .bg-texture.pat-grid{
+    background-image: repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 46px),
+                       repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 46px);
+  }
+  .bg-texture.pat-zellige{
+    background-image: radial-gradient(circle at 0 0, transparent 9px, #000 10px, #000 11px, transparent 12px),
+                       radial-gradient(circle at 40px 40px, transparent 9px, #000 10px, #000 11px, transparent 12px);
+    background-size: 40px 40px;
+  }
+  .bg-texture.pat-waves{
+    background-image: radial-gradient(ellipse 60px 20px at 50% 0%, #000 40%, transparent 41%);
+    background-size: 60px 30px;
+  }
+  .bg-texture.pat-none{ display:none; }
+
+  @keyframes popIn{
+    from{ opacity:0; transform: translateY(26px) scale(.94); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  @keyframes popInImg{
+    from{ opacity:0; transform: scale(.7) rotate(-4deg); }
+    to{ opacity:1; transform: scale(1) rotate(0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; }
+  }
+
+  header{
+    position:relative; z-index:2;
+    text-align:center;
+    padding: 48px 20px 28px;
+    border-bottom: 1px solid var(--line);
+    animation: popIn .7s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .cafe-name{
+    font-family:'Lalezar', sans-serif;
+    font-size: 3rem;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-shadow: 0 4px 20px color-mix(in srgb, var(--gold) 30%, transparent);
+  }
+  .cafe-tagline{
+    color: var(--cream-dim);
+    margin-top: 8px;
+    font-size: 0.95rem;
+    letter-spacing: 0.5px;
+  }
+  .header-btns{ position:absolute; top:20px; left:20px; display:flex; gap:8px; align-items:center; }
+  .header-brand{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
+  }
+  .cafe-name-row{
+    display:flex; align-items:center; justify-content:center; gap:12px; flex-wrap:wrap;
+  }
+  .cafe-logo-box{
+    width:52px; height:52px; border-radius:16px; overflow:hidden; flex:0 0 auto;
+    background: rgba(244,234,217,0.06); border:1px dashed var(--line);
+    display:flex; align-items:center; justify-content:center; position:relative;
+    animation: popInImg .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .cafe-logo-box img{ width:100%; height:100%; object-fit:cover; }
+  .cafe-logo-box.editable{ cursor:pointer; }
+  .cafe-logo-box.dragover{ border-color: var(--gold); background: color-mix(in srgb, var(--gold) 15%, transparent); }
+  .logo-placeholder{ font-size:1.6rem; color:var(--cream-dim); }
+  .icon-btn{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--cream-dim);
+    width:42px; height:42px; border-radius:50%;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 1.1rem;
+    transition: all .2s;
+  }
+  .icon-btn:hover{ color:var(--gold); border-color: var(--gold); }
+  .icon-btn.active{ background: var(--rust); color:#fff; border-color: var(--rust); }
+  .lang-btn{
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--cream-dim);
+    height:42px; padding:0 14px; border-radius:999px;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 0.85rem; font-weight:900; letter-spacing:0.5px;
+    transition: all .2s;
+    font-family:'Tajawal';
+  }
+  .lang-btn:hover{ color:var(--gold); border-color: var(--gold); }
+
+  .cat-strip{
+    position:relative; z-index:2;
+    display:flex; gap:10px; overflow-x:auto;
+    padding: 24px 20px 8px;
+    max-width: 900px; margin: 0 auto;
+    scrollbar-width: none;
+  }
+  .cat-strip::-webkit-scrollbar{ display:none; }
+  .cat-btn{
+    flex: 0 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    color: var(--cream-dim);
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor:pointer;
+    font-family:'Tajawal'; font-weight:700; font-size:0.95rem;
+    display:flex; align-items:center; gap:8px;
+    transition: all .25s;
+    white-space:nowrap;
+    animation: popIn .5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .cat-btn .cup{
+    width:12px; height:12px; border-radius:2px 2px 6px 6px;
+    background: rgba(244,234,217,0.15);
+    position:relative; overflow:hidden;
+    border: 1px solid rgba(244,234,217,0.3);
+  }
+  .cat-btn .cup::after{
+    content:''; position:absolute; right:0; left:0; bottom:0;
+    height:0%; background: var(--gold);
+    transition: height .5s ease;
+  }
+  .cat-btn.active{
+    background: linear-gradient(135deg, var(--rust), color-mix(in srgb, var(--rust) 70%, black));
+    color:#fff; border-color: transparent;
+    box-shadow: var(--shadow);
+  }
+  .cat-btn.active .cup::after{ height:100%; }
+  .cat-btn.hidden-cat{ opacity:0.5; }
+  .cat-thumb{
+    width:22px; height:22px; border-radius:50%; overflow:hidden; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center;
+    background: rgba(244,234,217,0.08); position:relative;
+  }
+  .cat-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .cat-thumb.editable{ cursor:pointer; }
+  .cat-thumb.editable::after{
+    content:'✎'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:0.6rem; background:rgba(0,0,0,0.35); opacity:0; transition: opacity .2s;
+  }
+  .cat-thumb.editable:hover::after{ opacity:1; }
+  .cat-thumb.dragover{ outline:2px solid var(--gold); }
+  .cat-hidden-tag{
+    font-size:0.62rem; font-weight:700; background:rgba(0,0,0,0.35); padding:2px 8px; border-radius:999px;
+  }
+  .cat-mini-actions{ display:flex; gap:4px; }
+  .cat-icon-btn{
+    width:20px; height:20px; border-radius:50%; border:none; cursor:pointer;
+    background: rgba(0,0,0,0.25); color:inherit; font-size:0.68rem;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+  }
+  .cat-icon-btn:hover{ background: rgba(0,0,0,0.45); }
+  .cat-edit-row{
+    display:flex; justify-content:center; gap:10px; margin: 6px 0 0;
+    max-width:900px; margin-inline:auto; padding: 0 20px;
+  }
+
+  main{ max-width: 900px; margin: 0 auto; padding: 24px 20px; position:relative; z-index:2; }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+    gap: 18px;
+    transition: transform .2s cubic-bezier(.2,.8,.2,1), opacity .2s cubic-bezier(.2,.8,.2,1);
+  }
+  .grid.slide-out-left{ transform: translateX(-26px); opacity:0; }
+  .grid.slide-out-right{ transform: translateX(26px); opacity:0; }
+  .grid.slide-in-left{ transform: translateX(-26px); opacity:0; }
+  .grid.slide-in-right{ transform: translateX(26px); opacity:0; }
+  .item-card{
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    display:flex; gap:14px;
+    align-items:flex-start;
+    box-shadow: var(--shadow);
+    position: relative;
+    animation: popIn .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .item-card.unavailable{ opacity:0.55; }
+  .unavailable-badge{
+    position:absolute; top:10px; inset-inline-start:10px;
+    background: rgba(0,0,0,0.55); color:#f4ead9;
+    font-size:0.7rem; font-weight:700; padding:3px 9px; border-radius:999px;
+  }
+  .item-img{
+    width:72px; height:72px; aspect-ratio:1/1; border-radius:12px;
+    background: rgba(244,234,217,0.06);
+    display:flex; align-items:center; justify-content:center;
+    font-size: 1.6rem; flex:0 0 auto; overflow:hidden;
+    border: 1px dashed var(--line);
+    position:relative;
+    animation: popInImg .6s cubic-bezier(.2,.8,.2,1) both;
+    animation-delay: .08s;
+  }
+  .item-img img{ width:100%; height:100%; object-fit:cover; }
+  .item-img.has-img{ border-style:solid; }
+  .item-img.dropzone{ cursor:pointer; }
+  .item-img.zoomable{ cursor:zoom-in; }
+  .item-img.dragover{ border-color: var(--gold); background: color-mix(in srgb, var(--gold) 15%, transparent); }
+  .img-placeholder{ display:flex; flex-direction:column; align-items:center; gap:2px; color:var(--cream-dim); }
+  .img-placeholder span{ font-size:1.3rem; }
+  .img-placeholder small{ font-size:0.55rem; text-align:center; line-height:1.1; }
+  .img-change-badge{
+    position:absolute; bottom:-4px; inset-inline-start:-4px;
+    background: var(--gold); color:#241712; font-size:0.65rem;
+    width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    border:2px solid var(--surface);
+  }
+  .item-body{ flex:1; min-width:0; }
+  .item-top{ display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .item-name{ font-weight:900; font-size:1.05rem; color:var(--cream); }
+  .item-price{ font-family:'Tajawal'; font-weight:900; color: var(--gold); white-space:nowrap; font-size:1.05rem; direction:ltr; }
+  .item-desc{ color: var(--cream-dim); font-size:0.85rem; margin-top:4px; line-height:1.5; }
+
+  .item-actions{ display:flex; gap:6px; margin-top:10px; flex-wrap:wrap; }
+  .mini-btn{
+    background: rgba(244,234,217,0.08); border:1px solid var(--line); color:var(--cream-dim);
+    border-radius:8px; padding:4px 10px; font-size:0.78rem; cursor:pointer; font-family:'Tajawal'; font-weight:700;
+  }
+  .mini-btn:hover{ color: var(--gold); border-color:var(--gold); }
+  .mini-btn.danger:hover{ color:#e07856; border-color:#e07856; }
+
+  .add-card{
+    border: 2px dashed var(--line); border-radius:16px;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--cream-dim); cursor:pointer; min-height: 96px;
+    font-weight:700; transition: all .2s;
+    animation: popIn .55s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .add-card:hover{ color: var(--gold); border-color: var(--gold); }
+
+  .empty{ text-align:center; color:var(--cream-dim); padding: 40px 0; }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(15,9,6,0.7);
+    display:none; align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .overlay.show{ display:flex; }
+  .modal{
+    background: var(--surface); border:1px solid var(--line); border-radius:16px;
+    padding: 24px; width:100%; max-width: 440px; box-shadow: var(--shadow);
+    max-height: 90vh; overflow-y:auto;
+  }
+  .lightbox-content{
+    max-width:92vw; max-height:88vh; border-radius:18px; box-shadow: var(--shadow);
+    animation: popInImg .35s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .lightbox-close{
+    position:absolute; top:16px; inset-inline-end:16px;
+    width:40px; height:40px; border-radius:50%; border:none; cursor:pointer;
+    background: rgba(0,0,0,0.5); color:#fff; font-size:1.2rem;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .modal h3{ font-family:'Lalezar'; color:var(--gold); font-size:1.5rem; margin-bottom:16px; }
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:0.82rem; color:var(--cream-dim); margin-bottom:6px; font-weight:700; }
+  .field input[type=text], .field textarea, .field input[type=password], .field input[type=datetime-local]{
+    width:100%; background: rgba(0,0,0,0.2); border:1px solid var(--line); color:var(--cream);
+    border-radius:10px; padding:10px 12px; font-family:'Tajawal'; font-size:0.95rem;
+    color-scheme: dark;
+  }
+  .field textarea{ resize:vertical; min-height:50px; }
+  .checkbox-row{ display:flex; align-items:center; gap:8px; }
+  .checkbox-row input{ width:18px; height:18px; }
+  .modal-actions{ display:flex; gap:10px; margin-top:18px; }
+  .btn{
+    flex:1; border:none; border-radius:10px; padding:11px; font-weight:900; cursor:pointer; font-family:'Tajawal';
+  }
+  .btn-primary{ background: var(--rust); color:#fff; }
+  .btn-primary:hover{ filter:brightness(1.1); }
+  .btn-secondary{ background: rgba(244,234,217,0.08); color:var(--cream); }
+  .btn-secondary:hover{ background: rgba(244,234,217,0.15); }
+  .hint{ font-size:0.75rem; color:var(--cream-dim); margin-top:6px; }
+  .toast{
+    position:fixed; bottom:24px; right:50%; transform:translateX(50%);
+    background: var(--gold); color:#241712; font-weight:900; padding:10px 20px;
+    border-radius:999px; z-index:60; opacity:0; transition: opacity .3s, transform .3s;
+    pointer-events:none; font-size:0.9rem;
+  }
+  .toast.show{ opacity:1; }
+  .admin-banner{
+    max-width:900px; margin: 16px auto 0; padding: 10px 16px;
+    background: color-mix(in srgb, var(--rust) 18%, transparent); border:1px solid var(--rust);
+    border-radius: 10px; text-align:center; font-size:0.85rem; color:var(--cream);
+    display:none; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px;
+  }
+  .admin-banner.show{ display:flex; }
+
+  .countdown-banner{
+    max-width:900px; margin: 14px auto 0; padding: 12px 18px;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--gold) 20%, transparent), color-mix(in srgb, var(--rust) 20%, transparent));
+    border: 1px solid var(--gold);
+    border-radius: 12px; text-align:center;
+    display:none; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px;
+    animation: popIn .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .countdown-banner.show{ display:flex; }
+  .countdown-banner .cd-msg{ font-weight:900; color:var(--gold); font-size:0.95rem; white-space:nowrap; }
+  .countdown-banner .cd-timer{ display:flex; gap:8px; }
+  .countdown-banner .cd-box{
+    background: rgba(0,0,0,0.2); border-radius:8px; padding:5px 10px; min-width:48px;
+    text-align:center;
+  }
+  .countdown-banner .cd-box b{ display:block; font-size:1.05rem; font-family:'Tajawal'; font-weight:900; color:var(--cream); }
+  .countdown-banner .cd-box span{ font-size:0.62rem; color:var(--cream-dim); }
+
+  /* menu chooser (landing) */
+  .menu-choice{
+    position:relative; z-index:2; display:none; flex-direction:column; align-items:center;
+    max-width:900px; margin:0 auto; padding: 36px 20px 20px;
+  }
+  body.on-landing .menu-choice{ display:flex; }
+  body.on-landing .cat-strip,
+  body.on-landing .cat-edit-row,
+  body.on-landing main,
+  body.on-landing .menu-switch{ display:none !important; }
+  .choice-title{
+    font-family:'Lalezar', sans-serif; font-size:1.7rem; color:var(--gold); margin-bottom:22px; text-align:center;
+    animation: popIn .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .choice-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap:18px; width:100%; max-width:640px; }
+  .choice-card{
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    padding: 34px 18px; border-radius:22px; cursor:pointer; text-align:center;
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border:1px solid var(--line); color:var(--cream); box-shadow: var(--shadow);
+    font-family:'Tajawal'; transition: transform .2s, border-color .2s;
+    animation: popIn .6s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .choice-card:nth-child(2){ animation-delay:.12s; }
+  .choice-card:hover{ transform: translateY(-4px); border-color: var(--gold); }
+  .choice-card:active{ transform: scale(.97); }
+  .choice-media{
+    width:92px; height:92px; border-radius:24px; overflow:hidden; flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; font-size:3rem; line-height:1;
+    background: rgba(244,234,217,0.06); position:relative;
+  }
+  .choice-media img{ width:100%; height:100%; object-fit:cover; }
+  .choice-media.editable{ border:1px dashed var(--line); cursor:pointer; }
+  .choice-media.has-img{ border-style:solid; }
+  .choice-media.dragover{ border-color: var(--gold); background: color-mix(in srgb, var(--gold) 15%, transparent); }
+  .choice-admin{ display:none; gap:6px; margin-top:6px; flex-wrap:wrap; justify-content:center; }
+  .choice-name{ font-weight:900; font-size:1.2rem; color:var(--gold); }
+  .choice-desc{ font-size:0.8rem; color:var(--cream-dim); line-height:1.5; }
+  .menu-switch{
+    position:relative; z-index:2; display:flex; justify-content:center; gap:6px;
+    max-width:900px; margin: 18px auto 0; padding: 0 20px;
+  }
+  .menu-pill{
+    flex:1; max-width:220px; padding:10px 14px; border-radius:999px; cursor:pointer;
+    background: var(--surface); border:1px solid var(--line); color:var(--cream-dim);
+    font-family:'Tajawal'; font-weight:900; font-size:0.9rem; transition: all .2s;
+  }
+  .menu-pill{ display:flex; align-items:center; justify-content:center; gap:8px; }
+  .menu-pill.active{
+    background: linear-gradient(135deg, var(--gold), color-mix(in srgb, var(--gold) 70%, black));
+    color:#241712; border-color: transparent; box-shadow: var(--shadow);
+  }
+  @media (max-width:480px){
+    .choice-grid{ gap:12px; }
+    .choice-card{ padding: 26px 10px; }
+    .choice-media{ width:72px; height:72px; border-radius:20px; font-size:2.3rem; }
+    .choice-name{ font-size:1.05rem; }
+  }
+
+  .section-label{ font-weight:900; color:var(--gold); font-size:0.9rem; margin:16px 0 10px; }
+  .section-label:first-child{ margin-top:0; }
+  .theme-grid, .bg-grid{ display:grid; grid-template-columns: repeat(2,1fr); gap:10px; margin-bottom:6px; }
+  .theme-card, .bg-card{
+    border:2px solid var(--line); border-radius:12px; padding:10px; cursor:pointer; text-align:center;
+    font-size:0.8rem; font-weight:700; color:var(--cream-dim);
+  }
+  .theme-card.selected, .bg-card.selected{ border-color: var(--gold); color:var(--gold); }
+  .theme-swatch{ height:34px; border-radius:8px; margin-bottom:8px; display:flex; overflow:hidden; }
+  .theme-swatch span{ flex:1; }
+  .bg-swatch{
+    height:34px; border-radius:8px; margin-bottom:8px;
+    background: #2b1d15;
+    background-repeat: repeat; background-size: 20px 20px;
+    border: 1px solid var(--line);
+  }
+
+  .lang-tabs{ display:flex; gap:6px; margin-bottom:10px; }
+  .lang-tab{
+    flex:1; text-align:center; padding:6px 4px; border-radius:8px; cursor:pointer;
+    font-size:0.75rem; font-weight:900; background: rgba(244,234,217,0.06); color:var(--cream-dim);
+    border:1px solid var(--line);
+  }
+  .lang-tab.filled{ color: var(--gold); border-color: var(--gold); }
+  .lang-field-group{ display:none; }
+  .lang-field-group.active{ display:block; }
+
+  @media (max-width:600px){
+    header{ padding: 36px 14px 22px; }
+    main{ padding: 18px 12px; }
+    .cat-strip{ padding: 18px 12px 8px; gap:8px; -webkit-overflow-scrolling:touch; }
+    .cat-edit-row{ padding: 0 12px; flex-wrap:wrap; }
+    .grid{ gap:14px; }
+    .modal{ padding:18px; border-radius:14px; }
+    .field input[type=text], .field textarea, .field input[type=password], .field input[type=datetime-local]{ font-size:16px; }
+    .icon-btn{ width:38px; height:38px; font-size:1rem; }
+    .lang-btn{ height:38px; padding:0 12px; font-size:0.8rem; }
+    .cafe-logo-box{ width:42px; height:42px; border-radius:12px; }
+    .item-actions{ gap:8px; }
+    .mini-btn{ padding:6px 12px; font-size:0.8rem; }
+  }
+  @media (max-width:480px){
+    .cafe-name{ font-size:2rem; }
+    .cafe-tagline{ font-size:0.82rem; }
+    .item-img{ width:64px; height:64px; border-radius:12px; }
+    .header-btns{ position:static; justify-content:center; margin-bottom:14px; }
+    .header-brand{ gap:10px; }
+    .toast{ font-size:0.82rem; padding:9px 16px; max-width:88vw; text-align:center; }
+  }
+  @media (max-width:360px){
+    .cafe-name{ font-size:1.7rem; }
+    .cat-btn{ padding:8px 12px; font-size:0.85rem; }
+    .modal{ padding:14px; }
+  }
+  /* ===== glass + orange redesign ===== */
+  body{ background: radial-gradient(520px 400px at 88% 6%, rgba(255,138,0,.24), transparent 70%), radial-gradient(560px 460px at -5% 55%, rgba(255,106,0,.13), transparent 70%), var(--bg); }
+  header{ border-bottom:none; padding-bottom:6px; }
+  .hero-line{ font-family:'Lalezar',sans-serif; font-size:2.4rem; line-height:1.15; margin-top:16px; color:var(--cream); }
+  .hero-line .hl{ color:var(--gold); }
+  .search-wrap{ position:relative; z-index:2; max-width:900px; margin:18px auto 0; padding:0 20px; }
+  body.on-landing .search-wrap{ display:none; }
+  .search-box{ display:flex; align-items:center; gap:10px; padding:12px 18px; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(14px); }
+  .search-box input{ flex:1; background:none; border:none; outline:none; color:var(--cream); font-family:'Tajawal'; font-size:.95rem; }
+  .cat-strip{ gap:12px; }
+  .cat-btn{ flex-direction:column; justify-content:center; gap:6px; width:84px; min-height:88px; padding:10px 6px; border-radius:22px; font-size:.74rem; white-space:normal; line-height:1.2; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(14px); }
+  .cat-btn:has(.cat-mini-actions){ width:auto; min-width:96px; }
+  .cat-btn .cat-thumb{ width:40px; height:40px; border-radius:14px; }
+  .cat-btn.active{ background:linear-gradient(160deg,rgba(255,154,31,.38),rgba(255,154,31,.12)); border-color:var(--gold); color:#fff; box-shadow:0 0 22px rgba(255,138,0,.28); }
+  .menu-pill{ background:rgba(255,255,255,.07); backdrop-filter:blur(14px); }
+  .menu-pill.active{ background:linear-gradient(135deg,#ffa62e,#f27a0a); color:#fff; }
+  .countdown-banner{ border-radius:26px; padding:18px 20px; background:linear-gradient(135deg,rgba(255,154,31,.22),rgba(255,255,255,.05)); border:1px solid rgba(255,154,31,.45); backdrop-filter:blur(14px); }
+  .countdown-banner .cd-box{ background:rgba(0,0,0,.35); border-radius:14px; }
+  .countdown-banner .cd-box b{ color:var(--gold); }
+  .grid{ grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:14px; }
+  .item-card{ flex-direction:column; gap:10px; padding:10px; border-radius:24px; background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(14px); }
+  .item-img{ width:100% !important; height:auto !important; aspect-ratio:4/3 !important; border-radius:18px; }
+  .item-body{ width:100%; padding:0 4px 4px; }
+  .item-top{ flex-direction:column; align-items:flex-start; gap:4px; }
+  .item-price{ background:rgba(255,154,31,.16); padding:2px 10px; border-radius:999px; font-size:.95rem; }
+  @media (max-width:480px){ .hero-line{ font-size:2rem; } .item-name{ font-size:.95rem; } .item-desc{ font-size:.78rem; } }
+  .bg-image-layer{ position:fixed; inset:-40px; z-index:-1; background-size:cover; background-position:center; display:none; pointer-events:none; }
+  .bg-image-layer.show{ display:block; }
+  .bg-image-layer::after{ content:""; position:absolute; inset:0; background:rgba(10,7,5,.5); }
+  #lockBtn:not(.active){ opacity:0; cursor:default; -webkit-tap-highlight-color:transparent; outline:none; }
+  #lockBtn{ touch-action:manipulation; user-select:none; }
+  #lockBtn:not(.active){ display:none; }
+  #cafeNameDisplay{ cursor:default; user-select:none; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  .color-row{ display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+  .color-row .cw{ display:flex; flex-direction:column; align-items:center; gap:3px; font-size:.7rem; color:var(--cream-dim); }
+  .color-row input[type=color]{ width:38px; height:30px; padding:0; border:none; background:none; cursor:pointer; }
+  .cat-wrap{ position:relative; z-index:2; max-width:900px; margin:0 auto; }
+  body.on-landing .cat-wrap{ display:none !important; }
+  .cat-wrap .cat-strip{ --fl:0px; --fr:0px; -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%); mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%); }
+  .cat-wrap.more-left .cat-strip{ --fl:48px; }
+  .cat-wrap.more-right .cat-strip{ --fr:48px; }
+  .cat-arrow{ display:none; position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.25); background:rgba(20,16,13,.75); backdrop-filter:blur(10px); color:var(--gold); font-size:1.4rem; line-height:1; cursor:pointer; align-items:center; justify-content:center; animation:arrowPulse 1.6s ease-in-out infinite; }
+  .cat-arrow.left{ left:6px; } .cat-arrow.right{ right:6px; }
+  .cat-wrap.more-left .cat-arrow.left, .cat-wrap.more-right .cat-arrow.right{ display:flex; }
+  @keyframes arrowPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(255,154,31,.45); } 50%{ box-shadow:0 0 0 7px rgba(255,154,31,0); } }
+  .cafe-logo-box{ width:var(--logo-size,52px) !important; height:var(--logo-size,52px) !important; max-width:90vw; border-radius:calc(var(--logo-size,52px)*.3) !important; }
+  .cafe-logo-box img{ object-fit:contain; }
+  .logo-placeholder{ font-size:calc(var(--logo-size,52px)*.5); }
+  .cafe-logo-box.has-logo{ border:none !important; background:transparent !important; border-radius:0 !important; }
+  .search-wrap{ display:none !important; }
+  .social-row{ display:flex; justify-content:center; flex-wrap:wrap; gap:10px; margin-top:12px; }
+  .social-row:empty{ display:none; }
+  .social-btn{ width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(10px); transition:transform .2s; }
+  .social-btn:hover{ transform:translateY(-3px); }
+  .social-fields input{ margin-bottom:8px; }
+  .field input[type=time], .field select{ width:100%; background:rgba(0,0,0,.2); border:1px solid var(--line); color:var(--cream); border-radius:10px; padding:10px 12px; font-family:'Tajawal'; font-size:16px; color-scheme:dark; }
+  .offer-code{ font-family:monospace; letter-spacing:3px; font-size:1.5rem; font-weight:900; color:var(--gold); border:2px dashed var(--gold); padding:12px; border-radius:14px; margin:14px 0 8px; user-select:all; }
+  .review-wrap{ position:relative; z-index:2; display:flex; justify-content:center; padding:10px 20px 30px; }
+  .review-btn{ padding:12px 22px; border-radius:999px; background:linear-gradient(135deg,#ffa62e,#f27a0a); color:#fff; font-weight:900; text-decoration:none; font-size:.95rem; box-shadow:var(--shadow); }
+  .item-price2{ display:block; font-size:.7rem; color:var(--cream-dim); font-weight:700; direction:ltr; }
 </style>
 </head>
-<body>
-<div id="app" class="wrap"></div>
-<div id="connstat" class="connstat"></div>
+<body class="on-landing">
+<div class="bg-texture pat-beans" id="bgTexture"></div>
+<div class="bg-image-layer" id="bgImageLayer"></div>
 
+<header>
+  <div class="header-btns">
+    <button class="lang-btn" id="langBtn" title="">AR</button>
+    <button class="icon-btn" id="countdownBtn" title="" style="display:none;">⏰</button>
+    <button class="icon-btn" id="themeBtn" title="" style="display:none;">🎨</button>
+    <button class="icon-btn" id="lockBtn" title="">🔒</button>
+  </div>
+  <div class="header-brand" id="headerBrand">
+    <div class="cafe-name-row">
+      <div class="cafe-logo-box" id="cafeLogoBox" style="display:none;"></div>
+      <div class="cafe-name" id="cafeNameDisplay">Twist Food</div>
+    </div>
+    <div class="cafe-tagline" id="cafeTaglineDisplay">نكهة الأصالة في كل رشفة</div>
+  </div>
+  <div class="social-row" id="socialRow"></div>
+  <div class="hero-line" id="heroLine"></div>
+</header>
+
+<div class="admin-banner" id="adminBanner">
+  <span id="adminBannerText">وضع التعديل مفعّل</span>
+  <button class="mini-btn" id="editHeaderBtn">تعديل اسم المقهى</button>
+  <button class="mini-btn" id="syncBtn"></button>
+  <button class="mini-btn" id="offerBtn"></button>
+</div>
+
+<div class="countdown-banner" id="countdownBanner">
+  <span class="cd-msg" id="cdMsg"></span>
+  <div class="cd-timer" id="cdTimer"></div>
+</div>
+
+<div class="menu-choice" id="menuChoice">
+  <div class="choice-title" id="choiceTitle">اختر القائمة</div>
+  <div class="choice-grid">
+    <div class="choice-card" id="chooseCafe" role="button" tabindex="0">
+      <div class="choice-media" id="chooseCafeMedia">🍽️</div>
+      <span class="choice-name" id="chooseCafeName">قائمة المقهى</span>
+      <span class="choice-desc" id="chooseCafeDesc"></span>
+      <div class="choice-admin" id="chooseCafeAdmin">
+        <button type="button" class="mini-btn" id="chooseCafeImgBtn"></button>
+        <button type="button" class="mini-btn" id="chooseCafeNameBtn"></button>
+      </div>
+    </div>
+    <div class="choice-card" id="chooseSnack" role="button" tabindex="0">
+      <div class="choice-media" id="chooseSnackMedia">🍹</div>
+      <span class="choice-name" id="chooseSnackName">قائمة السناك</span>
+      <span class="choice-desc" id="chooseSnackDesc"></span>
+      <div class="choice-admin" id="chooseSnackAdmin">
+        <button type="button" class="mini-btn" id="chooseSnackImgBtn"></button>
+        <button type="button" class="mini-btn" id="chooseSnackNameBtn"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="menu-switch" id="menuSwitch">
+  <button type="button" class="menu-pill" id="pillCafe"></button>
+  <button type="button" class="menu-pill" id="pillSnack"></button>
+</div>
+
+<div class="search-wrap"><div class="search-box"><span>🔍</span><input id="searchInput" type="text"></div></div>
+
+<div class="cat-wrap" id="catWrap"><button type="button" class="cat-arrow left" id="catArrowL" aria-label="left">‹</button><div class="cat-strip" id="catStrip"></div><button type="button" class="cat-arrow right" id="catArrowR" aria-label="right">›</button></div>
+<div class="cat-edit-row" id="catEditRow" style="display:none;">
+  <button class="mini-btn" id="addCatBtn">+ إضافة قسم</button>
+  <button class="mini-btn danger" id="delCatBtn">حذف القسم الحالي</button>
+</div>
+
+<main>
+  <div class="grid" id="itemsGrid"></div>
+</main>
+<div class="review-wrap" id="reviewWrap" style="display:none"><a class="review-btn" id="reviewBtn" target="_blank" rel="noopener noreferrer"></a></div>
+
+<!-- item text modal -->
+<div class="overlay" id="itemOverlay">
+  <div class="modal">
+    <h3 id="itemModalTitle">تعديل الصنف</h3>
+
+    <div class="lang-tabs" id="itemLangTabs">
+      <div class="lang-tab" data-lang="ar" id="itemTabAr">AR</div>
+      <div class="lang-tab" data-lang="fr" id="itemTabFr">FR</div>
+      <div class="lang-tab" data-lang="en" id="itemTabEn">EN</div>
+    </div>
+
+    <div class="lang-field-group" data-lang="ar">
+      <div class="field"><label id="fNameLabelAr">الاسم (عربي)</label><input id="fNameAr" type="text"></div>
+      <div class="field"><label id="fDescLabelAr">الوصف (عربي)</label><textarea id="fDescAr"></textarea></div>
+    </div>
+    <div class="lang-field-group" data-lang="fr">
+      <div class="field"><label id="fNameLabelFr">الاسم (فرنسي)</label><input id="fNameFr" type="text"></div>
+      <div class="field"><label id="fDescLabelFr">الوصف (فرنسي)</label><textarea id="fDescFr"></textarea></div>
+    </div>
+    <div class="lang-field-group" data-lang="en">
+      <div class="field"><label id="fNameLabelEn">الاسم (إنجليزي)</label><input id="fNameEn" type="text"></div>
+      <div class="field"><label id="fDescLabelEn">الوصف (إنجليزي)</label><textarea id="fDescEn"></textarea></div>
+    </div>
+
+    <div class="field"><label id="fPriceLabel">السعر</label><input id="fPrice" type="text"></div>
+    <div class="field checkbox-row">
+      <input id="fAvailable" type="checkbox" checked>
+      <label style="margin:0;" id="fAvailableLabel" for="fAvailable">متوفر ويظهر للزبون</label>
+    </div>
+    <div class="field checkbox-row"><input id="fAutoReturn" type="checkbox"><label style="margin:0" id="fAutoReturnLabel" for="fAutoReturn"></label></div>
+    <div class="hint" id="imgHint">لإضافة أو تغيير الصورة: أغلق هذه النافذة واسحب الصورة مباشرة فوق صورة الصنف في البطاقة، أو اضغط عليها لاختيار صورة من جهازك.</div>
+    <div class="hint" id="langHintItem">املأ اسم الصنف بلغة واحدة على الأقل، ويفضل بالثلاث لغات حتى يظهر مترجمًا عند تبديل اللغة.</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelItemBtn">إلغاء</button>
+      <button class="btn btn-primary" id="saveItemBtn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="passOverlay">
+  <div class="modal">
+    <h3 id="passModalTitle">دخول المالك</h3>
+    <div class="field"><label id="emailLabel"></label><input id="emailInput" type="text" autocomplete="username" inputmode="email" placeholder="name@example.com"></div>
+    <div class="field"><label id="passLabel">كلمة السر</label><input id="passInput" type="password" placeholder="••••••"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelPassBtn">إلغاء</button>
+      <button class="btn btn-primary" id="confirmPassBtn">دخول</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="catOverlay">
+  <div class="modal">
+    <h3 id="catModalTitle">اسم القسم</h3>
+
+    <div class="lang-tabs" id="catLangTabs">
+      <div class="lang-tab" data-lang="ar" id="catTabAr">AR</div>
+      <div class="lang-tab" data-lang="fr" id="catTabFr">FR</div>
+      <div class="lang-tab" data-lang="en" id="catTabEn">EN</div>
+    </div>
+
+    <div class="lang-field-group" data-lang="ar">
+      <div class="field"><label id="catNameLabelAr">اسم القسم (عربي)</label><input id="catNameAr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="fr">
+      <div class="field"><label id="catNameLabelFr">اسم القسم (فرنسي)</label><input id="catNameFr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="en">
+      <div class="field"><label id="catNameLabelEn">اسم القسم (إنجليزي)</label><input id="catNameEn" type="text"></div>
+    </div>
+
+    <div class="field"><label id="catSchedLabel"></label><div style="display:flex;gap:8px"><input id="catFrom" type="time"><input id="catTo" type="time"></div></div>
+    <div class="hint" id="catImgHint">لإضافة أو تغيير صورة القسم: أغلق هذه النافذة واضغط على أيقونة القسم في الشريط، أو اسحب صورة فوقها.</div>
+    <div class="hint" id="langHintCat">املأ اسم القسم بلغة واحدة على الأقل، ويفضل بالثلاث لغات حتى يظهر مترجمًا عند تبديل اللغة.</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelCatBtn">إلغاء</button>
+      <button class="btn btn-primary" id="saveCatBtn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="headerOverlay">
+  <div class="modal">
+    <h3 id="headerModalTitle">بيانات المقهى</h3>
+    <div class="field"><label id="hNameLabel">اسم المقهى</label><input id="hNameInput" type="text"></div>
+    <div class="field"><label id="nameColorLabel"></label><div id="nameColorRow" class="color-row"></div></div>
+    <div class="field"><label id="logoSizeLabel"></label><input id="logoSizeInput" type="range" min="40" max="200" value="52" style="width:100%"></div>
+    <div class="field checkbox-row"><input id="hideNameInput" type="checkbox"><label style="margin:0" id="hideNameLabel" for="hideNameInput"></label></div>
+    <div class="field checkbox-row"><input id="hideTagInput" type="checkbox"><label style="margin:0" id="hideTagLabel" for="hideTagInput"></label></div>
+    <div class="section-label" id="socialsLabel"></div>
+    <div class="field social-fields" id="socialFields"></div>
+    <div class="hint" id="socialHint"></div>
+    <div class="section-label" id="curSectionLabel"></div>
+    <div class="field checkbox-row"><input id="curEnabled" type="checkbox"><label style="margin:0" id="curEnabledLabel" for="curEnabled"></label></div>
+    <div class="field" style="display:flex;gap:8px"><select id="curCode" style="flex:1"><option value="EUR">EUR €</option><option value="USD">USD $</option><option value="GBP">GBP £</option></select><input id="curRate" type="text" inputmode="decimal" placeholder="0.092"></div>
+    <div class="field"><label id="reviewLabel"></label><input id="reviewUrlInput" type="text" placeholder="https://g.page/r/..."></div>
+
+    <div class="lang-tabs" id="headerLangTabs">
+      <div class="lang-tab" data-lang="ar" id="hTabAr">AR</div>
+      <div class="lang-tab" data-lang="fr" id="hTabFr">FR</div>
+      <div class="lang-tab" data-lang="en" id="hTabEn">EN</div>
+    </div>
+
+    <div class="lang-field-group" data-lang="ar">
+      <div class="field"><label id="hTaglineLabelAr">الشعار الفرعي (عربي)</label><input id="hTaglineAr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="fr">
+      <div class="field"><label id="hTaglineLabelFr">الشعار الفرعي (فرنسي)</label><input id="hTaglineFr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="en">
+      <div class="field"><label id="hTaglineLabelEn">الشعار الفرعي (إنجليزي)</label><input id="hTaglineEn" type="text"></div>
+    </div>
+    <div class="field"><label id="tagColorLabel"></label><div id="tagColorRow" class="color-row"></div></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelHeaderBtn">إلغاء</button>
+      <button class="btn btn-primary" id="saveHeaderBtn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="themeOverlay">
+  <div class="modal">
+    <h3 id="appearanceModalTitle">المظهر</h3>
+    <div class="section-label" id="colorsLabel">الألوان</div>
+    <div class="theme-grid" id="themeGrid"></div>
+    <div class="section-label" id="bgLabel">الخلفية</div>
+    <div class="bg-grid" id="bgGrid"></div>
+    <div class="section-label" id="customBgLabel"></div>
+    <div class="field" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input id="bgColorInput" type="color" value="#14100d" style="width:48px;height:34px;padding:0;border:none;background:none;cursor:pointer">
+      <button type="button" class="mini-btn" id="bgColorReset"></button>
+    </div>
+    <div class="field" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="mini-btn" id="bgImgBtn"></button>
+      <button type="button" class="mini-btn danger" id="bgImgRemove"></button>
+    </div>
+    <div class="field"><label id="bgBlurLabel"></label><input id="bgBlurInput" type="range" min="0" max="30" value="12" style="width:100%"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="closeThemeBtn">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="countdownOverlay">
+  <div class="modal">
+    <h3 id="countdownModalTitle">إعداد العد التنازلي</h3>
+    <div class="field checkbox-row">
+      <input id="cdEnabled" type="checkbox">
+      <label style="margin:0;" id="cdEnabledLabel" for="cdEnabled">تفعيل الإشعار فوق القائمة</label>
+    </div>
+
+    <div class="lang-tabs" id="cdLangTabs">
+      <div class="lang-tab" data-lang="ar" id="cdTabAr">AR</div>
+      <div class="lang-tab" data-lang="fr" id="cdTabFr">FR</div>
+      <div class="lang-tab" data-lang="en" id="cdTabEn">EN</div>
+    </div>
+    <div class="lang-field-group" data-lang="ar">
+      <div class="field"><label id="cdMessageLabelAr">نص الإشعار (عربي)</label><input id="cdMessageAr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="fr">
+      <div class="field"><label id="cdMessageLabelFr">نص الإشعار (فرنسي)</label><input id="cdMessageFr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="en">
+      <div class="field"><label id="cdMessageLabelEn">نص الإشعار (إنجليزي)</label><input id="cdMessageEn" type="text"></div>
+    </div>
+
+    <div class="field"><label id="cdDateLabel">تاريخ ووقت الافتتاح</label><input id="cdDateInput" type="datetime-local"></div>
+    <div class="hint" id="cdHint">يظهر الشريط فوق القائمة دون أن يحجبها، ويتحول تلقائيًا إلى رسالة "افتتحنا الآن" عند حلول الموعد.</div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelCountdownBtn">إلغاء</button>
+      <button class="btn btn-primary" id="saveCountdownBtn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="menuNameOverlay">
+  <div class="modal">
+    <h3 id="menuNameModalTitle">اسم القائمة</h3>
+    <div class="lang-tabs" id="menuNameLangTabs">
+      <div class="lang-tab" data-lang="ar">AR</div>
+      <div class="lang-tab" data-lang="fr">FR</div>
+      <div class="lang-tab" data-lang="en">EN</div>
+    </div>
+    <div class="lang-field-group" data-lang="ar">
+      <div class="field"><label>الاسم (عربي)</label><input id="menuNameAr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="fr">
+      <div class="field"><label>الاسم (فرنسي)</label><input id="menuNameFr" type="text"></div>
+    </div>
+    <div class="lang-field-group" data-lang="en">
+      <div class="field"><label>الاسم (إنجليزي)</label><input id="menuNameEn" type="text"></div>
+    </div>
+    <div class="hint" id="menuNameHint"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="cancelMenuNameBtn">إلغاء</button>
+      <button class="btn btn-primary" id="saveMenuNameBtn">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="offerEditOverlay"><div class="modal">
+    <h3 id="offerModalTitle"></h3>
+    <div class="field checkbox-row"><input id="offEnabled" type="checkbox"><label style="margin:0" id="offEnabledLabel" for="offEnabled"></label></div>
+    <div class="lang-tabs" id="offLangTabs"><div class="lang-tab" data-lang="ar">AR</div><div class="lang-tab" data-lang="fr">FR</div><div class="lang-tab" data-lang="en">EN</div></div>
+    <div class="lang-field-group" data-lang="ar"><div class="field"><input id="offTitleAr" type="text"></div><div class="field"><textarea id="offTextAr"></textarea></div></div>
+    <div class="lang-field-group" data-lang="fr"><div class="field"><input id="offTitleFr" type="text"></div><div class="field"><textarea id="offTextFr"></textarea></div></div>
+    <div class="lang-field-group" data-lang="en"><div class="field"><input id="offTitleEn" type="text"></div><div class="field"><textarea id="offTextEn"></textarea></div></div>
+    <div class="field"><label id="offCodeLabel"></label><input id="offCode" type="text"></div>
+    <div class="field"><label id="offFromLabel"></label><input id="offFrom" type="datetime-local"></div>
+    <div class="field"><label id="offToLabel"></label><input id="offTo" type="datetime-local"></div>
+    <div class="modal-actions"><button class="btn btn-secondary" id="cancelOfferBtn"></button><button class="btn btn-primary" id="saveOfferBtn"></button></div>
+  </div></div>
+<div class="overlay" id="offerShowOverlay"><div class="modal" style="text-align:center">
+    <h3 id="offShowTitle"></h3><p id="offShowText" style="color:var(--cream-dim);line-height:1.6"></p>
+    <div class="offer-code" id="offShowCode"></div><div class="hint" id="offShowHint"></div><div class="hint" id="offShowUntil"></div>
+    <div class="modal-actions"><button class="btn btn-secondary" id="offCopyBtn"></button><button class="btn btn-primary" id="offCloseBtn"></button></div>
+  </div></div>
+<input type="file" id="fileInput" accept="image/*" style="display:none;">
+
+<div class="overlay" id="imgLightbox">
+  <button type="button" class="lightbox-close" id="lightboxClose">✕</button>
+  <img class="lightbox-content" id="lightboxImg" src="" alt="">
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* ================= firebase ================= */
-const firebaseConfig = {
-  apiKey: "AIzaSyA322IGe_9DzQiqnJE9rMDH7iWKTrrtt7s",
-  authDomain: "mafia-getrank.firebaseapp.com",
-  databaseURL: "https://mafia-getrank-default-rtdb.firebaseio.com",
-  projectId: "mafia-getrank",
-  storageBucket: "mafia-getrank.firebasestorage.app",
-  messagingSenderId: "286111919479",
-  appId: "1:286111919479:web:a546a8c7a64427487e8572"
+// owner login uses Supabase Auth (email + password)
+const LANG_KEY = "twist-lang-pref";
+
+/* ---------- Supabase config ---------- */
+const SUPABASE_URL = "https://fxvdlnfhuwygfnrmetdy.supabase.co";
+const SUPABASE_KEY = "sb_publishable_CrFOEfoh0OPYHAZWxg9S3Q_EsFgdVIJ";
+const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const MENU_ROW_ID = 2;
+const IMAGES_BUCKET = "menu-images";
+
+/* ---------- i18n ---------- */
+const LANGS = ["ar","fr","en"];
+const LANG_META = {
+  ar: { dir:"rtl", short:"AR" },
+  fr: { dir:"ltr", short:"FR" },
+  en: { dir:"ltr", short:"EN" }
 };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
+let currLang = "ar";
 
-db.ref(".info/connected").on("value", (snap)=>{
-  const el = document.getElementById("connstat");
-  if(snap.val()===true){ el.textContent="● متصل"; el.style.background="#5c8a5c22"; el.style.color="#5c8a5c"; }
-  else{ el.textContent="○ غير متصل"; el.style.background="#8b2b2b22"; el.style.color="#b8433a"; }
-});
-
-/* ================= config ================= */
-const OWNER_PASSWORD = "getrank@210";
-
-/* ================= role info ================= */
-const ROLE = {
-  mafia:{label:"المافيا", icon:"🗡️", color:"#8b2b2b", desc:"تخلّص من المواطنين ليلاً دون أن يتم اكتشافك."},
-  doctor:{label:"الطبيب", icon:"💉", color:"#4a7ba6", desc:"اختر كل ليلة لاعباً لحمايته من القتل."},
-  sheikh:{label:"الشيخ", icon:"🕯️", color:"#6a4a96", desc:"افحص كل ليلة لاعباً لتعرف إن كان من المافيا."},
-  citizen:{label:"مواطن", icon:"👤", color:"#5c8a5c", desc:"لا قدرة خاصة لك. اكتشف المافيا بالنقاش والتصويت."}
+const UI = {
+  ownerLoginTitle: { ar:"دخول المالك", fr:"Connexion propriétaire", en:"Owner Login" },
+  appearanceTitle: { ar:"المظهر", fr:"Apparence", en:"Appearance" },
+  langBtnTitle: { ar:"تغيير اللغة", fr:"Changer de langue", en:"Change language" },
+  passwordLabel: { ar:"كلمة السر", fr:"Mot de passe", en:"Password" },
+  cancel: { ar:"إلغاء", fr:"Annuler", en:"Cancel" },
+  login: { ar:"دخول", fr:"Connexion", en:"Login" },
+  save: { ar:"حفظ", fr:"Enregistrer", en:"Save" },
+  close: { ar:"إغلاق", fr:"Fermer", en:"Close" },
+  editModeOn: { ar:"وضع التعديل مفعّل", fr:"Mode édition activé", en:"Edit mode enabled" },
+  editHeaderBtn: { ar:"تعديل اسم المقهى", fr:"Modifier le nom du café", en:"Edit café info" },
+  addCategory: { ar:"+ إضافة قسم", fr:"+ Ajouter une catégorie", en:"+ Add category" },
+  deleteCategory: { ar:"حذف القسم الحالي", fr:"Supprimer la catégorie", en:"Delete category" },
+  addItem: { ar:"+ إضافة صنف جديد", fr:"+ Ajouter un article", en:"+ Add new item" },
+  noCategorySelected: { ar:"لا يوجد قسم محدد.", fr:"Aucune catégorie sélectionnée.", en:"No category selected." },
+  noItemsAvailable: { ar:"لا توجد أصناف متاحة في هذا القسم حاليًا.", fr:"Aucun article disponible dans cette catégorie.", en:"No items available in this category right now." },
+  unavailableBadge: { ar:"غير متوفر حاليًا", fr:"Indisponible", en:"Currently unavailable" },
+  edit: { ar:"تعديل", fr:"Modifier", en:"Edit" },
+  show: { ar:"إظهار", fr:"Afficher", en:"Show" },
+  hide: { ar:"إخفاء", fr:"Masquer", en:"Hide" },
+  delete: { ar:"حذف", fr:"Supprimer", en:"Delete" },
+  itemModalTitleEdit: { ar:"تعديل الصنف", fr:"Modifier l'article", en:"Edit item" },
+  itemModalTitleAdd: { ar:"إضافة صنف جديد", fr:"Ajouter un article", en:"Add new item" },
+  priceLabel: { ar:"السعر", fr:"Prix", en:"Price" },
+  pricePlaceholder: { ar:"مثال: 18 درهم", fr:"ex : 18 DH", en:"e.g. 18 DH" },
+  availableLabel: { ar:"متوفر ويظهر للزبون", fr:"Disponible et visible par le client", en:"Available and visible to customers" },
+  imgHint: { ar:"لإضافة أو تغيير الصورة: أغلق هذه النافذة واسحب الصورة مباشرة فوق صورة الصنف في البطاقة، أو اضغط عليها لاختيار صورة من جهازك.", fr:"Pour ajouter ou changer l'image : fermez cette fenêtre puis glissez une image sur la photo de l'article, ou cliquez dessus pour en choisir une.", en:"To add or change the image: close this window and drag an image onto the item's photo, or click it to pick a file." },
+  langHintItem: { ar:"املأ اسم الصنف بلغة واحدة على الأقل، ويفضل بالثلاث لغات حتى يظهر مترجمًا عند تبديل اللغة.", fr:"Renseignez le nom dans au moins une langue, idéalement les trois, pour qu'il s'affiche traduit lors du changement de langue.", en:"Fill in the name in at least one language, ideally all three, so it shows translated when switching language." },
+  catModalTitle: { ar:"اسم القسم", fr:"Nom de la catégorie", en:"Category name" },
+  catModalTitleEdit: { ar:"تعديل القسم", fr:"Modifier la catégorie", en:"Edit category" },
+  catImgHint: { ar:"لإضافة أو تغيير صورة القسم: أغلق هذه النافذة واضغط على أيقونة القسم في الشريط، أو اسحب صورة فوقها.", fr:"Pour ajouter ou changer l'image de la catégorie : fermez cette fenêtre puis cliquez sur son icône dans la barre, ou glissez une image dessus.", en:"To add or change the category image: close this window and click its icon in the strip, or drag an image onto it." },
+  langHintCat: { ar:"املأ اسم القسم بلغة واحدة على الأقل، ويفضل بالثلاث لغات حتى يظهر مترجمًا عند تبديل اللغة.", fr:"Renseignez le nom dans au moins une langue, idéalement les trois.", en:"Fill in the category name in at least one language, ideally all three." },
+  editCategory: { ar:"تعديل القسم", fr:"Modifier la catégorie", en:"Edit category" },
+  toggleCategoryVisibility: { ar:"إخفاء / إظهار القسم", fr:"Masquer / afficher la catégorie", en:"Hide / show category" },
+  moveCategoryPrev: { ar:"نقل القسم للخلف", fr:"Déplacer la catégorie vers l'arrière", en:"Move category back" },
+  moveCategoryNext: { ar:"نقل القسم للأمام", fr:"Déplacer la catégorie vers l'avant", en:"Move category forward" },
+  hiddenTag: { ar:"مخفي", fr:"Masqué", en:"Hidden" },
+  toastCategoryHidden: { ar:"تم إخفاء القسم عن الزبون", fr:"La catégorie a été masquée", en:"Category hidden from customers" },
+  toastCategoryShown: { ar:"القسم ظاهر الآن للزبون", fr:"La catégorie est maintenant visible", en:"Category is now visible to customers" },
+  headerModalTitle: { ar:"بيانات المقهى", fr:"Informations du café", en:"Café info" },
+  cafeNameLabel: { ar:"اسم المقهى", fr:"Nom du café", en:"Café name" },
+  colorsLabel: { ar:"الألوان", fr:"Couleurs", en:"Colors" },
+  bgLabel: { ar:"الخلفية", fr:"Arrière-plan", en:"Background" },
+  toastSaved: { ar:"تم الحفظ ✓", fr:"Enregistré ✓", en:"Saved ✓" },
+  toastSaveFailed: { ar:"تعذّر الحفظ، حاول مرة أخرى", fr:"Échec de l'enregistrement, réessayez", en:"Save failed, please try again" },
+  toastSaveFailedImg: { ar:"تعذّر الحفظ، الصورة قد تكون كبيرة الحجم", fr:"Échec de l'enregistrement, l'image est peut-être trop lourde", en:"Save failed, the image may be too large" },
+  toastFieldsRequired: { ar:"الاسم (بلغة واحدة على الأقل) والسعر مطلوبان", fr:"Le nom (dans au moins une langue) et le prix sont requis", en:"Name (in at least one language) and price are required" },
+  toastCatNameRequired: { ar:"اكتب اسم القسم بلغة واحدة على الأقل", fr:"Écrivez le nom de la catégorie dans au moins une langue", en:"Enter a category name in at least one language" },
+  toastCantDeleteLast: { ar:"لا يمكن حذف آخر قسم", fr:"Impossible de supprimer la dernière catégorie", en:"Can't delete the last category" },
+  toastItemShown: { ar:"الصنف ظاهر الآن للزبون", fr:"L'article est maintenant visible", en:"Item is now visible to customers" },
+  toastItemHidden: { ar:"تم إخفاء الصنف عن الزبون", fr:"L'article a été masqué", en:"Item hidden from customers" },
+  toastAdminOn: { ar:"تم تفعيل وضع المالك", fr:"Mode propriétaire activé", en:"Owner mode enabled" },
+  toastWrongPassword: { ar:"البريد أو كلمة السر غير صحيحة", fr:"E-mail ou mot de passe incorrect", en:"Incorrect email or password" },
+  toastChooseImage: { ar:"الرجاء اختيار ملف صورة", fr:"Veuillez choisir un fichier image", en:"Please choose an image file" },
+  toastImageFailed: { ar:"تعذّر تحميل الصورة", fr:"Échec du chargement de l'image", en:"Couldn't load the image" },
+  countdownTitle: { ar:"إعداد العد التنازلي للافتتاح", fr:"Réglage du compte à rebours", en:"Opening countdown settings" },
+  countdownModalTitle: { ar:"إعداد العد التنازلي", fr:"Compte à rebours d'ouverture", en:"Opening Countdown" },
+  cdEnabledLabel: { ar:"تفعيل الإشعار فوق القائمة", fr:"Activer la bannière au-dessus du menu", en:"Enable banner above the menu" },
+  cdDateLabel: { ar:"تاريخ ووقت الافتتاح", fr:"Date et heure d'ouverture", en:"Opening date & time" },
+  cdHint: { ar:"يظهر الشريط فوق القائمة دون أن يحجبها، ويتحول تلقائيًا إلى رسالة \"افتتحنا الآن\" عند حلول الموعد.", fr:"La bannière s'affiche au-dessus du menu sans le masquer, et devient automatiquement « Nous avons ouvert ! » à l'heure prévue.", en:"The banner shows above the menu without covering it, and automatically switches to \"We're open now!\" at the set time." },
+  cdDay: { ar:"يوم", fr:"j", en:"d" },
+  cdHour: { ar:"ساعة", fr:"h", en:"h" },
+  cdMinute: { ar:"دقيقة", fr:"min", en:"m" },
+  cdSecond: { ar:"ثانية", fr:"s", en:"s" },
+  cdOpenedNow: { ar:"افتتحنا الآن", fr:"Nous avons ouvert !", en:"We're open now!" },
+  toastPickDate: { ar:"اختر تاريخ ووقت الافتتاح", fr:"Choisissez la date et l'heure d'ouverture", en:"Pick the opening date and time" },
+  customBg: { ar:"خلفية مخصصة", fr:"Arrière-plan personnalisé", en:"Custom background" },
+  bgColorReset: { ar:"إعادة اللون الأصلي", fr:"Couleur d'origine", en:"Reset color" },
+  bgImgBtn: { ar:"🖼️ صورة الخلفية", fr:"🖼️ Image de fond", en:"🖼️ Background image" },
+  bgImgRemove: { ar:"إزالة الصورة", fr:"Retirer l'image", en:"Remove image" },
+  bgBlurLabel: { ar:"درجة الضبابية", fr:"Niveau de flou", en:"Blur amount" },
+  hideNameLabel: { ar:"إخفاء اسم المطعم (يبقى الشعار فقط)", fr:"Masquer le nom (garder seulement le logo)", en:"Hide the name (logo only)" },
+  hideTagLabel: { ar:"إخفاء العنوان الفرعي", fr:"Masquer le sous-titre", en:"Hide the subtitle" },
+  emailLabel: { ar:"البريد الإلكتروني", fr:"E-mail", en:"Email" },
+  catSchedLabel: { ar:"ظهور القسم: من / إلى (اتركهما فارغين ليظهر طوال اليوم)", fr:"Affichage : de / à (vide = toute la journée)", en:"Show category: from / to (empty = all day)" },
+  autoReturnLabel: { ar:"إن كان نافدًا: يعود تلقائيًا غدًا", fr:"Si épuisé : revient automatiquement demain", en:"If sold out: comes back automatically tomorrow" },
+  curSectionLabel: { ar:"عملة ثانية — اكتب سعر الصرف: 1 درهم = كم؟", fr:"2e devise — taux : 1 DH = ?", en:"Second currency — rate: 1 DH = ?" },
+  curEnabledLabel: { ar:"عرض السعر بعملة ثانية أيضًا", fr:"Afficher aussi le prix dans une 2e devise", en:"Also show price in a second currency" },
+  reviewLabel: { ar:"رابط تقييم جوجل (Google review)", fr:"Lien avis Google", en:"Google review link" },
+  reviewBtn: { ar:"⭐ قيّم تجربتك على Google", fr:"⭐ Notez-nous sur Google", en:"⭐ Rate us on Google" },
+  offerBtn: { ar:"🎁 العرض", fr:"🎁 Offre", en:"🎁 Offer" },
+  offerModalTitle: { ar:"عرض مؤقت", fr:"Offre temporaire", en:"Limited-time offer" },
+  offerEnabled: { ar:"تفعيل العرض", fr:"Activer l'offre", en:"Enable offer" },
+  offerCode: { ar:"كود الخصم", fr:"Code promo", en:"Promo code" },
+  offerFrom: { ar:"يبدأ في", fr:"Début", en:"Starts" },
+  offerTo: { ar:"ينتهي في", fr:"Fin", en:"Ends" },
+  offerTitlePh: { ar:"عنوان العرض", fr:"Titre de l'offre", en:"Offer title" },
+  offerTextPh: { ar:"نص العرض", fr:"Texte de l'offre", en:"Offer text" },
+  offerUntil: { ar:"صالح حتى", fr:"Valable jusqu'au", en:"Valid until" },
+  offerHint: { ar:"أظهر هذا الكود للكاشير", fr:"Montrez ce code au caissier", en:"Show this code to the cashier" },
+  offerCopy: { ar:"نسخ الكود", fr:"Copier le code", en:"Copy code" },
+  offerCopied: { ar:"تم النسخ", fr:"Copié", en:"Copied" },
+  socialsLabel: { ar:"روابط التواصل (تظهر كشعارات فقط)", fr:"Réseaux sociaux (logos uniquement)", en:"Social links (logos only)" },
+  socialHint: { ar:"اكتب الرابط أو اسم الحساب (أو الرقم للواتساب والهاتف)، واترك الحقل فارغًا لإخفاء الشعار.", fr:"Lien ou nom du compte (ou numéro pour WhatsApp et téléphone). Laissez vide pour masquer.", en:"Link or account name (or number for WhatsApp and phone). Leave empty to hide." },
+  syncBtn: { ar:"تحديث الترجمات والأوصاف", fr:"Mettre à jour traductions et descriptions", en:"Update translations & descriptions" },
+  syncConfirm: { ar:"اضغط مرة أخرى للتأكيد (لن يُحذف شيء)", fr:"Appuyez à nouveau pour confirmer (rien ne sera supprimé)", en:"Tap again to confirm (nothing is deleted)" },
+  syncDone: { ar:"تم تحديث {n} صنف", fr:"{n} article(s) mis à jour", en:"{n} item(s) updated" },
+  logoSizeLabel: { ar:"حجم الشعار", fr:"Taille du logo", en:"Logo size" },
+  nameColorsLabel: { ar:"ألوان كلمات اسم المطعم", fr:"Couleurs du nom (par mot)", en:"Name colors (per word)" },
+  tagColorsLabel: { ar:"ألوان كلمات العنوان", fr:"Couleurs du sous-titre (par mot)", en:"Subtitle colors (per word)" },
+  heroA: { ar:"طعام شهي", fr:"Bon goût", en:"Good Food" },
+  heroB: { ar:"مزاج رائق!", fr:"Bonne humeur !", en:"Good Mood!" },
+  searchPlaceholder: { ar:"ابحث عن صنفك المفضل", fr:"Cherchez votre plat préféré", en:"Search your favorite food" },
+  menuImageBtn: { ar:"📷 الصورة", fr:"📷 Image", en:"📷 Image" },
+  menuNameBtn: { ar:"✎ الاسم", fr:"✎ Nom", en:"✎ Name" },
+  menuNameModalTitle: { ar:"اسم القائمة", fr:"Nom du menu", en:"Menu name" },
+  menuNameHint: { ar:"اترك الحقول فارغة للرجوع إلى الاسم الافتراضي.", fr:"Laissez vide pour revenir au nom par défaut.", en:"Leave empty to go back to the default name." },
+  chooseMenuTitle: { ar:"اختر القائمة", fr:"Choisissez votre menu", en:"Choose your menu" },
+  cafeMenuName: { ar:"قائمة المقهى", fr:"Menu Café", en:"Café Menu" },
+  cafeMenuDesc: { ar:"ساندويتشات، تاكوس، برغر وأطباق", fr:"Sandwichs, tacos, burgers et plats", en:"Sandwiches, tacos, burgers & plates" },
+  snackMenuName: { ar:"قائمة السناك", fr:"Menu Snack", en:"Snack Menu" },
+  snackMenuDesc: { ar:"عصائر، كريب، وافل وحلويات", fr:"Jus, crêpes, gaufres et desserts", en:"Juices, crêpes, waffles & desserts" }
 };
-const ROLE_ORDER = ["mafia","doctor","sheikh","citizen"];
-
-/* ================= helpers ================= */
-function genCode(){
-  const chars="23456789ABCDEFGHJKMNPQRSTUVWXYZ"; let s="";
-  for(let i=0;i<5;i++) s+=chars[Math.floor(Math.random()*chars.length)];
-  return "MAFIA-"+s;
-}
-function uid(){ return Math.random().toString(36).slice(2,10); }
-function shuffle(arr){ const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function accent(){ return (S.session && S.session.theme && S.session.theme.accentColor) || "#d9a441"; }
-
-function suggestRoles(n){
-  if(n<4) return {mafia:1,doctor:0,sheikh:0,citizen:Math.max(0,n-1)};
-  const mafia=Math.max(1,Math.round(n/4));
-  const doctor=n>=4?1:0;
-  const sheikh=n>=5?1:0;
-  const citizen=Math.max(0,n-mafia-doctor-sheikh);
-  return {mafia,doctor,sheikh,citizen};
+function t(key){ return (UI[key] && (UI[key][currLang] || UI[key].ar)) || ""; }
+function pick(field){
+  if(field == null) return "";
+  if(typeof field === "string") return field;
+  return field[currLang] || field.ar || field.fr || field.en || "";
 }
 
-/* ---- normalize a session loaded from Firebase: RTDB drops null/undefined keys,
-        so missing nested objects have to be recreated with safe defaults ---- */
-function normalizeTheme(theme){
-  theme = theme || {};
-  theme.roleImages = theme.roleImages || {mafia:"",doctor:"",sheikh:"",citizen:""};
-  theme.accentColor = theme.accentColor || "#d9a441";
-  theme.logoUrl = theme.logoUrl || "";
-  theme.bgUrl = theme.bgUrl || "";
-  theme.cardBackUrl = theme.cardBackUrl || "";
-  return theme;
-}
-async function loadCafeTheme(){
-  try{
-    const snap = await db.ref("cafeTheme").once("value");
-    return normalizeTheme(snap.exists() ? snap.val() : {});
-  }catch(e){ return normalizeTheme({}); }
-}
-async function saveCafeTheme(theme){
-  try{ await db.ref("cafeTheme").set(theme); }catch(e){}
-}
-
-function normalizeSession(s){
-  if(!s) return s;
-  s.players = s.players || {};
-  s.settings = s.settings || {mafia:1,doctor:1,sheikh:1,citizen:1,revealOnDeath:true};
-  s.theme = normalizeTheme(s.theme);
-  s.night = s.night || {mafiaTarget:null,doctorProtect:null,sheikhTarget:null};
-  s.votes = s.votes || {};
-  return s;
-}
-
-async function loadSession(code){
-  try{
-    const snap = await db.ref("sessions/"+code).once("value");
-    return snap.exists() ? normalizeSession(snap.val()) : null;
-  }catch(e){ return null; }
-}
-async function saveSession(s){
-  try{ await db.ref("sessions/"+s.code).set(s); }catch(e){}
-}
-/* targeted single-field write — avoids read-modify-write races when several
-   phones vote / pick a night target at the same moment */
-async function setField(code, path, value){
-  try{ await db.ref("sessions/"+code+"/"+path).set(value===undefined?null:value); }catch(e){}
-}
-
-function newSession(code, cafeName, gameTitle){
-  return {
-    code, cafeName: cafeName||"المقهى", gameTitle: gameTitle||"ليلة المافيا",
-    phase:"LOBBY", round:0,
-    players:{}, settings:{mafia:1,doctor:1,sheikh:1,citizen:1,revealOnDeath:true},
-    theme:{logoUrl:"", bgUrl:"", cardBackUrl:"", accentColor:"#d9a441", roleImages:{mafia:"",doctor:"",sheikh:"",citizen:""}},
-    night:{mafiaTarget:null,doctorProtect:null,sheikhTarget:null},
-    votes:{}, lastEliminated:null, sheikhResult:null, winner:null,
-    updatedAt: Date.now()
-  };
-}
-
-/* ================= state ================= */
-const S = {
-  view:"landing", hostStep:"auth", session:null, me:null,
-  flipped:false, error:"", cafeTheme:null
+/* ---------- themes & backgrounds ---------- */
+const THEMES = {
+  glass:   { label:{ar:"زجاجي برتقالي",fr:"Verre orange",en:"Glass Orange"}, bg:"#14100d", surface:"#241b15", surface2:"#1b1410", cream:"#f6efe6", creamDim:"#b9aa9a", gold:"#ff9a1f", rust:"#f27a0a" },
+  roast:   { label:{ar:"بني محمص",fr:"Brun torréfié",en:"Roasted Brown"}, bg:"#241712", surface:"#33231a", surface2:"#402c20", cream:"#f4ead9", creamDim:"#c9b8a2", gold:"#cc9c58", rust:"#a9522f" },
+  cream:   { label:{ar:"كريمي دافئ",fr:"Crème chaleureux",en:"Warm Cream"}, bg:"#f2e8d8", surface:"#fffaf1", surface2:"#efe1c9", cream:"#3a2a1e", creamDim:"#6b5644", gold:"#a9752f", rust:"#8a3f24" },
+  forest:  { label:{ar:"أخضر داكن",fr:"Vert forêt",en:"Dark Forest"}, bg:"#131f19", surface:"#1c2b22", surface2:"#25382c", cream:"#eef2e8", creamDim:"#aebfb0", gold:"#b8a24a", rust:"#5f7a4f" },
+  night:   { label:{ar:"أزرق منتصف الليل",fr:"Bleu minuit",en:"Midnight Blue"}, bg:"#121a2b", surface:"#1c2740", surface2:"#263352", gold:"#c9a15d", rust:"#2f6f6a", cream:"#eef1f8", creamDim:"#a9b3cc" },
+  rose:    { label:{ar:"وردي الغروب",fr:"Rose crépuscule",en:"Sunset Rose"}, bg:"#241019", surface:"#341826", surface2:"#432032", cream:"#f7e7ef", creamDim:"#d0aec0", gold:"#e0956f", rust:"#c25b7c" },
+  ocean:   { label:{ar:"أزرق المحيط",fr:"Bleu océan",en:"Ocean Blue"}, bg:"#08222b", surface:"#0f313d", surface2:"#154150", cream:"#e8f5f6", creamDim:"#a9c9cd", gold:"#5fc4c0", rust:"#e08e45" },
+  lavender:{ label:{ar:"بنفسجي هادئ",fr:"Lavande",en:"Soft Lavender"}, bg:"#1b1730", surface:"#282143", surface2:"#332a56", cream:"#f1eefc", creamDim:"#bcb2dd", gold:"#c9a6f0", rust:"#7a5fd6" },
+  mint:    { label:{ar:"نعناعي منعش",fr:"Menthe fraîche",en:"Fresh Mint"}, bg:"#f1faf5", surface:"#ffffff", surface2:"#e2f3e9", cream:"#173226", creamDim:"#4d7364", gold:"#2f9e6e", rust:"#1e6e4e" },
+  charcoal:{ label:{ar:"رمادي فحمي",fr:"Charbon",en:"Charcoal"}, bg:"#161616", surface:"#212121", surface2:"#2b2b2b", cream:"#f3f1ec", creamDim:"#b5b0a6", gold:"#d4af6a", rust:"#8f5a3c" },
+  sahara:  { label:{ar:"رملي صحراوي",fr:"Sable du Sahara",en:"Sahara Sand"}, bg:"#2b2013", surface:"#3d2e1c", surface2:"#4c3a23", cream:"#f7ecd8", creamDim:"#d3bd9b", gold:"#e0a83f", rust:"#b5622e" }
 };
-let liveRef=null;
 
-function stopListen(){ if(liveRef){ liveRef.off(); liveRef=null; } }
-function startListen(code){
-  stopListen();
-  liveRef = db.ref("sessions/"+code);
-  liveRef.on("value", (snap)=>{
-    if(!snap.exists()) return;
-    S.session = normalizeSession(snap.val());
-    const active=document.activeElement;
-    const typing = active && (active.tagName==="INPUT" || active.tagName==="TEXTAREA");
-    if(!typing) render();
-  });
+const BG_PATTERNS = {
+  beans:    { label:{ar:"حبوب بن",fr:"Grains de café",en:"Coffee Beans"}, className:"pat-beans", opacity:0.05 },
+  none:     { label:{ar:"بدون خلفية",fr:"Aucune",en:"None"}, className:"pat-none", opacity:0 },
+  diagonal: { label:{ar:"خطوط مائلة",fr:"Lignes diagonales",en:"Diagonal Lines"}, className:"pat-diagonal", opacity:0.045 },
+  grid:     { label:{ar:"شبكة رفيعة",fr:"Grille fine",en:"Fine Grid"}, className:"pat-grid", opacity:0.05 },
+  zellige:  { label:{ar:"زليج مغربي",fr:"Zellige marocain",en:"Moroccan Zellige"}, className:"pat-zellige", opacity:0.08 },
+  waves:    { label:{ar:"أمواج ناعمة",fr:"Vagues douces",en:"Soft Waves"}, className:"pat-waves", opacity:0.06 }
+};
+
+/* ---------- helper to build a translated item ---------- */
+function I(id, name_ar, name_fr, name_en, price, desc_ar, desc_fr, desc_en){
+  return { id, name:{ar:name_ar, fr:name_fr, en:name_en}, desc:{ar:desc_ar||"", fr:desc_fr||"", en:desc_en||""}, price, image:"", available:true };
+}
+function C(id, name_ar, name_fr, name_en, items){
+  return { id, name:{ar:name_ar, fr:name_fr, en:name_en}, items, image:"", hidden:false };
 }
 
-async function updateSession(fn){
-  const fresh = await loadSession(S.session.code);
-  const s = fresh || S.session;
-  fn(s);
-  s.updatedAt=Date.now();
-  await saveSession(s);
-  S.session=s;
-  render();
+const DEFAULT_SNACK = [
+C("boissons","مشروبات","Boissons","Drinks",[I("t121","كوكاكولا","Coca-Cola","Coca-Cola","","","",""),I("t122","بيبسي","Pepsi","Pepsi","","","",""),I("t123","فانتا","Fanta","Fanta","","","",""),I("t124","ميريندا تروبيكال 35cl","Mirinda Tropical 35cl","Mirinda Tropical 35cl","","","",""),I("t125","ليموناضة","Limonade","Lemonade","","","",""),I("t126","آيس تي 50cl","Ice Tea 50cl","Ice Tea 50cl","","","",""),I("t127","أورانجينا 50cl","Orangina 50cl","Orangina 50cl","","","",""),I("t128","ماء معدني","Eau minérale","Mineral Water","","33cl، 50cl، 1.5L","33cl, 50cl, 1.5L","33cl, 50cl, 1.5L")]),
+C("juices","عصائر","Juices","Juices",[I("t129","تروبيكال","Tropicale","Tropical","25 DH","أفوكادو، مانجو، موز، حليب","avocat, mangue, banane, lait","avocado, mango, banana, milk"),I("t130","إكزوتيك","Exotique","Exotic","25 DH","مانجو، كيوي، بابايا، أناناس، برتقال","mangue, kiwi, papaye, ananas, orange","mango, kiwi, papaya, pineapple, orange"),I("t131","ميامي","Miami","Miami","25 DH","فراولة، أناناس، مانجو، موز، برتقال","fraise, ananas, mangue, banane, orange","strawberry, pineapple, mango, banana, orange"),I("t132","تفاح","Pomme","Apple","15 DH","","",""),I("t133","موز","Banane","Banana","15 DH","","",""),I("t134","برتقال","Orange","Orange","15 DH","","",""),I("t135","فراولة","Fraise","Strawberry","15 DH","","",""),I("t136","بابايا","Papaye","Papaya","20 DH","","",""),I("t137","أفوكادو","Avocat","Avocado","20 DH","","",""),I("t138","بانشيه","Panaché","Mixed","20 DH","","",""),I("t139","أناناس","Ananas","Pineapple","23 DH","","",""),I("t140","مانجو","Mangue","Mango","23 DH","","",""),I("t141","كيوي","Kiwi","Kiwi","25 DH","","",""),I("t142","أفوكادو بالفواكه الجافة","Avocat aux Fruits Secs","Avocado with Dried Fruits","25 DH","","",""),I("t143","بانشيه بالفواكه الجافة","Panaché aux Fruits Secs","Mixed Juice with Dried Fruits","25 DH","","",""),I("t144","تويست فود","Twist Food","Twist Food","30 DH","","","")]),
+C("mojitos","موهيتو","Mojitos","Mojitos",[I("t145","ليمون","Citron","Lemon","20 DH","","",""),I("t146","نعناع","Menthe","Mint","20 DH","","",""),I("t147","فراولة","Fraise","Strawberry","22 DH","","",""),I("t148","توت أحمر","Framboise","Raspberry","25 DH","","",""),I("t149","كيوي","Kiwi","Kiwi","25 DH","","",""),I("t150","مانجو","Mangue","Mango","25 DH","","",""),I("t151","بلو كوراساو","Bleu Curaçao","Blue Curaçao","25 DH","","","")]),
+C("crepes","كريب حلو","Crêpes Sucrées","Sweet Crêpes",[I("t152","نوتيلا","Nutella","Nutella","20 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t153","أوريو","Oreo","Oreo","28 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t154","ميلكا","Miilka","Milka","28 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t155","فواكه جافة","Fruits Secs","Fruits Dried","28 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t156","خشخاش","Khachkhach","Poppy","32 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t157","فواكه","Fruits","Fruits","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t158","أوريو + موز","Oreo + Banane","Oreo + Banana","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t159","ميلكا + موز","Miilka + Banane","Milka + Banana","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t160","كيت كات","KitKat","KitKat","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t161","لوتس","Lotus","Lotus","33 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t162","سنيكرز","Snickers","Snickers","38 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t163","كيندر بوينو","Kinder Bueno","Kinder Bueno","38 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t164","فستق","Pistache","Pistachio","38 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t165","سنيكرز + موز","Snickers + Banane","Snickers + Banana","43 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t166","كيندر بوينو + موز","Kinder Bueno + Banane","Kinder Bueno + Banana","43 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t167","دبي","Dubai","Dubai","48 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH"),I("t168","تويست فود","Twist Food","Twist Food","58 DH","إضافة شوكولاتة/نوتيلا: 10 DH","Supplément chocolat/Nutella: 10 DH","Extra chocolate/Nutella: 10 DH")]),
+C("crepes-sales","كريب مالح","Crêpes Salées","Savory Crêpes",[I("t169","ديك رومي","Dinde","Turkey","","","",""),I("t170","إسكالوب","Escalope","Escalope","","","",""),I("t171","جمبون","Jambon","Ham","","","",""),I("t172","كفتة","Kefta","Kefta","","","",""),I("t173","شاورما","Chawarma","Shawarma","","","","")]),
+C("gaufres","وافل","Gaufres","Waffles",[I("t174","نوتيلا","Nutella","Nutella","20 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t175","أوريو","Oreo","Oreo","28 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t176","ميلكا","Miilka","Milka","28 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t177","فواكه جافة","Fruits Secs","Fruits Dried","28 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t178","خشخاش","Khachkhach","Poppy","32 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t179","فواكه","Fruits","Fruits","33 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t180","أوريو + موز","Oreo + Banane","Oreo + Banana","33 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t181","ميلكا + موز","Miilka + Banane","Milka + Banana","33 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t182","كيندر بوينو","Kinder Bueno","Kinder Bueno","38 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t183","سنيكرز","Snickers","Snickers","38 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t184","سنيكرز + موز","Snickers + Banane","Snickers + Banana","43 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH"),I("t185","كيندر بوينو + موز","Kinder Bueno + Banane","Kinder Bueno + Banana","43 DH","إضافة: 10 DH","Supplément: 10 DH","Extra: 10 DH")]),
+C("cookies","كوكيز وكاسات","Cookies & Cups","Cookies & Cups",[I("t186","سكيليت كوكيز","Skillet Cookies","Skillet Cookies","45 DH","","",""),I("t187","كاب لوتس","Cup Lotus","Cup Lotus","38 DH","","",""),I("t188","كاب دبي","Cup Dubai","Cup Dubai","40 DH","","",""),I("t189","بول تويست فود","Bowl Twist Food","Bowl Twist Food","45 DH","","","")]),
+C("desserts","حلويات","Desserts","Desserts",[I("t190","شوكوميسو","Chocomisu","Chocomisu","27 DH","","",""),I("t191","تشيز كيك أوريو","Cheesecake Oreo","Cheesecake Oreo","25 DH","","",""),I("t192","تشيز كيك لوتس","Cheesecake Lotus","Cheesecake Lotus","25 DH","","",""),I("t193","تيراميسو","Tiramisu","Tiramisu","20 DH","","",""),I("t194","حالا أوريو","Hala Oreo","Hala Oreo","27 DH","","",""),I("t195","حالا كيت كات","Hala KitKat","Hala KitKat","27 DH","","",""),I("t196","حالا تويكس","Hala Twix","Hala Twix","27 DH","","",""),I("t197","حالا خشخاش","Hala Khachkhach","Hala Poppy","27 DH","","",""),I("t198","حالا لوتس","Hala Lotus","Hala Lotus","27 DH","","",""),I("t199","زبادي طبيعي","Yaourt Nature","Plain Yogurt","10 DH","","",""),I("t200","زبادي وأفوكادو","Yaourt & Avocat","Yogurt & Avocado","12 DH","","",""),I("t201","سلطة فواكه صغيرة","Salade Fruits Mini","Fruit Salad Mini","22 DH","","",""),I("t202","زبادي بالفواكه صغير","Yaourt aux Fruits Mini","Fruit Yogurt Mini","25 DH","","",""),I("t203","سلطة فواكه كبيرة","Salade Fruits Grande","Fruit Salad Large","30 DH","","",""),I("t204","زبادي بالفواكه كبير","Yaourt aux Fruits Grand","Fruit Yogurt Large","33 DH","","","")])
+];
+const DEFAULT_DATA = {
+  cafeName: "Twist Food", cafeLogo: "", cafeTagline: { ar:"أكادير • كل يوم من 12:00 إلى 02:00", fr:"Agadir • 7j/7 de 12h à 2h", en:"Agadir • Open daily 12:00–02:00" },
+  themeId: "glass", bgId: "none", designV3: true,
+  countdown: { enabled:false, message:{ ar:"الافتتاح قريبًا!", fr:"Ouverture bientôt !", en:"Opening soon!" }, targetDate:"" },
+  menuMeta: { cafe:{ name:{ ar:"قائمة المطعم", fr:"Menu Restaurant", en:"Restaurant Menu" }, image:"" }, snack:{ name:{ ar:"المشروبات والحلويات", fr:"Boissons & Douceurs", en:"Drinks & Sweets" }, image:"" } },
+  snackCategories: DEFAULT_SNACK,
+  categories: [
+C("chicken","الدجاج المحمّر","Poulet rôti","Roasted Chicken",[I("t1","1/4 دجاجة","1/4 poulet","1/4 chicken","28 DH","يقدَّم مع سلطة، أرز، بطاطس مقلية وخبز","Servi avec salade, riz, frites et pain","Served with salad, rice, fries and bread"),I("t2","1/2 دجاجة","1/2 poulet","1/2 chicken","55 DH","يقدَّم مع سلطة، أرز، بطاطس مقلية وخبز","Servi avec salade, riz, frites et pain","Served with salad, rice, fries and bread"),I("t3","دجاجة كاملة","Poulet entier","Whole chicken","100 DH","يقدَّم مع سلطة، أرز، بطاطس مقلية وخبز","Servi avec salade, riz, frites et pain","Served with salad, rice, fries and bread")]),
+C("salades","سلطات","Salades","Salads",[I("t4","ميكست","Mixte","Mixed","20 DH","خس، طماطم، خيار، جزر، بنجر، معكرونة، أرز، تونة، زيتون، مايونيز","laitue, tomate, concombre, carotte, betterave, pâtes, riz, thon, olives, mayonnaise","lettuce, tomato, cucumber, carrot, beetroot, pasta, rice, tuna, olives, mayonnaise"),I("t5","مكسيكية","Mexicaine","Mexican","25 DH","طماطم، أرز، تونة، ذرة، زيتون، مايونيز","tomate, riz, thon, maïs, olives, mayonnaise","tomato, rice, tuna, corn, olives, mayonnaise"),I("t6","إيطالية","Italienne","Italian","25 DH","طماطم، معكرونة، تونة، ذرة، زيتون، مايونيز","tomate, pâtes, thon, maïs, olives, mayonnaise","tomato, pasta, tuna, corn, olives, mayonnaise"),I("t7","نيسواز","Niçoise","Niçoise","30 DH","خس، طماطم، خيار، جزر، بنجر، أرز، تونة، بيض، زيتون، مايونيز","laitue, tomate, concombre, carotte, betterave, riz, thon, œuf, olives, mayonnaise","lettuce, tomato, cucumber, carrot, beetroot, rice, tuna, egg, olives, mayonnaise"),I("t8","سوريمي","Surimi","Surimi","30 DH","طماطم، معكرونة، أرز، سوريمي، تونة، ذرة، زيتون، مايونيز","tomate, pâtes, riz, surimi, thon, maïs, olives, mayonnaise","tomato, pasta, rice, surimi, tuna, corn, olives, mayonnaise"),I("t9","تشيكن","Chicken","Chicken","35 DH","خس، طماطم، جزر، معكرونة، أرز، إسكالوب، تونة، زيتون، مايونيز","laitue, tomate, carotte, pâtes, riz, escalope, thon, olives, mayonnaise","lettuce, tomato, carrot, pasta, rice, escalope, tuna, olives, mayonnaise"),I("t10","سلطة الشيف","Salade du Chef","Chef Salad","40 DH","خس، طماطم، خيار، جزر، بنجر، سوريمي، موزاريلا، أرز، معكرونة","laitue, tomate, concombre, carotte, betterave, surimi, mozzarella, riz, pâtes","lettuce, tomato, cucumber, carrot, beetroot, surimi, mozzarella, rice, pasta"),I("t11","فواكه البحر","Fruits de Mer","Seafood","50 DH","جمبري، سوريمي، أفوكادو، أرز، تونة، ذرة، زيتون، مايونيز","crevettes, surimi, avocat, riz, thon, maïs, olives, mayonnaise","shrimp, surimi, avocado, rice, tuna, corn, olives, mayonnaise"),I("t12","تويست فود","Twist Food","Twist Food","55 DH","أرز، تونة، جمبري، سوريمي، أفوكادو، أناناس، فواكه جافة، موزاريلا، مايونيز","riz, thon, crevettes, surimi, avocat, ananas, fruits secs, mozzarella, mayonnaise","rice, tuna, shrimp, surimi, avocado, pineapple, dried fruits, mozzarella, mayonnaise"),I("t13","إكزوتيك","Exotique","Exotic","60 DH","أفوكادو، أناناس، طماطم كرزية، فاصوليا حمراء، جمبون ديك رومي، جمبري، موزاريلا، سوريمي، صلصة عسل","avocat, ananas, tomates cerises, haricots rouges, jambon de dinde, crevettes, mozzarella, surimi, sauce au miel","avocado, pineapple, cherry tomatoes, red beans, turkey ham, shrimp, mozzarella, surimi, honey sauce")]),
+C("paninis","بانيني","Paninis","Paninis",[I("t14","سجق","Saucisse","Sausage","25 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t15","ديك رومي","Dinde","Turkey","25 / 28 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t16","ناجتس","Nuggets","Nuggets","30 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t17","كفتة","Kefta","Kefta","30 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t18","تشيكن","Chicken","Chicken","30 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t19","شاورما دجاج","Chawarma Poulet","Chicken Shawarma","32 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t20","إسكالوب","Escalope","Escalope","33 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t21","كوردون بلو","Cordon Bleu","Cordon Bleu","35 DH","خس، طماطم، جبن، مايونيز","laitue, tomate, fromage, mayonnaise","lettuce, tomato, cheese, mayonnaise"),I("t22","دابل إمباكت","Double Impact","Double Impact","35 DH","كفتة + إسكالوب","kefta + escalope","kefta + escalope"),I("t23","غالاكسي","Galaxy","Galaxy","35 DH","ديك رومي + إسكالوب","dinde + escalope","turkey + escalope"),I("t24","برنس","Prince","Prince","35 DH","كفتة + ديك رومي","kefta + dinde","kefta + turkey"),I("t25","كينغ","King","King","38 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage")]),
+C("sandwichs","ساندويتشات","Sandwichs","Sandwiches",[I("t26","ديك رومي","Dinde","Turkey","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t27","كفتة","Kefta","Kefta","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t28","سجق","Saucisse","Sausage","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t29","ناجتس","Nuggets","Nuggets","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t30","تشيكن","Chicken","Chicken","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t31","إسكالوب","Escalope","Escalope","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t32","كوردون بلو","Cordon Bleu","Cordon Bleu","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t33","راديكال ديك رومي","Radical Dinde","Radical Turkey","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t34","دابل إمباكت","Double Impact","Double Impact","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. كفتة + إسكالوب","laitue, tomate, fromage, mayonnaise, frites. kefta + escalope","lettuce, tomato, cheese, mayonnaise, fries. kefta + escalope"),I("t35","غالاكسي","Galaxy","Galaxy","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. ديك رومي + إسكالوب","laitue, tomate, fromage, mayonnaise, frites. dinde + escalope","lettuce, tomato, cheese, mayonnaise, fries. turkey + escalope"),I("t36","راديكال كفتة","Radical Kefta","Radical Kefta","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t37","برنس","Prince","Prince","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. كفتة + ديك رومي","laitue, tomate, fromage, mayonnaise, frites. kefta + dinde","lettuce, tomato, cheese, mayonnaise, fries. kefta + turkey"),I("t38","كينغ","King","King","","خس، طماطم، جبن، مايونيز، بطاطس مقلية. كفتة + ديك رومي + سجق","laitue, tomate, fromage, mayonnaise, frites. kefta + dinde + saucisse","lettuce, tomato, cheese, mayonnaise, fries. kefta + turkey + sausage"),I("t39","ديو","Duo","Duo","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t40","تريو","Trio","Trio","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t41","تويست فود","Twist Food","Twist Food","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries"),I("t42","أورينتال","Oriental","Oriental","","خس، طماطم، جبن، مايونيز، بطاطس مقلية","laitue, tomate, fromage, mayonnaise, frites","lettuce, tomato, cheese, mayonnaise, fries")]),
+C("tacos","تاكوس","Tacos","Tacos",[I("t43","ديك رومي","Dinde","Turkey","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t44","كفتة","Kefta","Kefta","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t45","سجق","Saucisse","Sausage","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t46","إسكالوب","Escalope","Escalope","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t47","ناجتس","Nuggets","Nuggets","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t48","كوردون بلو","Cordon Bleu","Cordon Bleu","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t49","تشيكن","Chicken","Chicken","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t50","شاورما دجاج","Chawarma Poulet","Chicken Shawarma","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t51","تونة","Thon","Tuna","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t52","غالاكسي","Galaxy","Galaxy","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). ديك رومي + إسكالوب. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). dinde + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). turkey + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t53","دابل إمباكت","Double Impact","Double Impact","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). كفتة + إسكالوب. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). kefta + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). kefta + escalope. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t54","برنس","Prince","Prince","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). كفتة + ديك رومي. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). kefta + dinde. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). kefta + turkey. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t55","ديو","Duo","Duo","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t56","كينغ","King","King","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). كفتة + ديك رومي + سجق. الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). kefta + dinde + saucisse. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). kefta + turkey + sausage. Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t57","تريو","Trio","Trio","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t58","تويست فود","Twist Food","Twist Food","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t59","أورينتال","Oriental","Oriental","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse"),I("t60","إكستريم","Extrême","Extreme","","صلصة، جبن، بطاطس مقلية، لحم (Simple / Double). الصلصات: Barbecue، Samouraï، Cheesy، Algérienne، Biggy، Andalouse","sauce, fromage, frites, viande (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse","sauce, cheese, fries, meat (Simple / Double). Sauces: Barbecue, Samouraï, Cheesy, Algérienne, Biggy, Andalouse")]),
+C("wraps","راب هاك","Wraps Hack","Wraps Hack",[I("t61","سجق","Saucisse","Sausage","45 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t62","ديك رومي","Dinde","Turkey","50 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t63","إسكالوب","Escalope","Escalope","50 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t64","ناجتس","Nuggets","Nuggets","50 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t65","تشيكن","Chicken","Chicken","60 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t66","شاورما","Chawarma","Shawarma","58 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese"),I("t67","ميكس / كينغ","Mix / King","Mix / King","68 DH","صلصة، طماطم، خس، جمبون، بيض، موزاريلا، جبن مربعات. كفتة + ديك رومي + سجق","sauce, tomate, laitue, jambon, œuf, mozzarella, fromage carré. kefta + dinde + saucisse","sauce, tomato, lettuce, ham, egg, mozzarella, sliced cheese. kefta + turkey + sausage")]),
+C("burgers","برغر","Burgers","Burgers",[I("t68","هامبرغر","Hamburger","Hamburger","","","",""),I("t69","تشيكن برغر","Chicken Burger","Chicken Burger","","","",""),I("t70","تشيكن تشيز","Chicken Cheese","Chicken Cheese","","","",""),I("t71","تشيز برغر","Cheese Burger","Cheeseburger","","","",""),I("t72","إيغ برغر","Egg Burger","Egg Burger","","","",""),I("t73","دابل تشيز","Double Cheese","Double Cheese","","","",""),I("t74","ميكست برغر","Mixte Burger","Mixed Burger","","","",""),I("t75","دابل تشيكن","Double Chicken","Double Chicken","","","",""),I("t76","تربل برغر","Triple Burger","Triple Burger","","","",""),I("t77","تربل ميكست برغر","Triple Mixte Burger","Triple Mixed Burger","","","",""),I("t78","ميغا كفتة","Mega Kefta","Mega Kefta","45 / 58 DH","عادي / دابل","Simple / Double","Single / Double"),I("t79","ميغا تشيكن","Mega Chicken","Mega Chicken","45 / 58 DH","عادي / دابل","Simple / Double","Single / Double")]),
+C("calzones","كالزون","Calzones","Calzones",[I("t80","ديك رومي","Dinde","Turkey","","صلصة طماطم، موزاريلا، فطر، زيتون","sauce tomate, mozzarella, champignons, olives","tomato sauce, mozzarella, mushrooms, olives"),I("t81","كفتة","Kefta","Kefta","","صلصة طماطم، موزاريلا، فطر، زيتون","sauce tomate, mozzarella, champignons, olives","tomato sauce, mozzarella, mushrooms, olives"),I("t82","ميكست","Mixte","Mixed","0 DH","صلصة طماطم، موزاريلا، فطر، زيتون. كفتة + ديك رومي + سجق + إسكالوب","sauce tomate, mozzarella, champignons, olives. kefta + dinde + saucisse + escalope","tomato sauce, mozzarella, mushrooms, olives. kefta + turkey + sausage + escalope")]),
+C("pates","معكرونة","Pâtes","Pasta",[I("t83","نابوليتان","Napolitaine","Napolitana","30 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne"),I("t84","بولونيز","Bolognaise","Bolognese","40 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne"),I("t85","دجاج","Poulet","Chicken","40 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne"),I("t86","فواكه البحر","Fruits de Mer","Seafood","55 DH","سباغيتي أو بين","Spaghetti ou penne","Spaghetti or penne")]),
+C("bowls","تاكوس باول","Tacos Bowls","Tacos Bowls",[I("t87","ديك رومي","Dinde","Turkey","50 DH","","",""),I("t88","إسكالوب","Escalope","Escalope","50 DH","","",""),I("t89","شاورما","Chawarma","Shawarma","55 DH","","",""),I("t90","غالاكسي","Galaxy","Galaxy","55 DH","ديك رومي + إسكالوب","dinde + escalope","turkey + escalope"),I("t91","سبيسيال","Spécial","Special","60 DH","ديك رومي + إسكالوب + سجق","dinde + escalope + saucisse","turkey + escalope + sausage")]),
+C("crispy","كريسبي رول","Crispy Roll","Crispy Roll",[I("t92","ديك رومي","Dinde","Turkey","55 DH","","",""),I("t93","كفتة","Kefta","Kefta","60 DH","","",""),I("t94","إسكالوب","Escalope","Escalope","55 DH","","",""),I("t95","شاورما","Chawarma","Shawarma","55 DH","","",""),I("t96","كينغ","King","King","60 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage")]),
+C("pasticcio","باستيتشيو","Pasticcio","Pasticcio",[I("t97","جمبون","Jambon","Ham","45 DH","","",""),I("t98","سجق","Saucisse","Sausage","45 DH","","",""),I("t99","ديك رومي","Dinde","Turkey","45 DH","","",""),I("t100","كفتة","Kefta","Kefta","50 DH","","",""),I("t101","كينغ","King","King","60 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage")]),
+C("plats","أطباق","Plats","Plates",[I("t102","سجق","Saucisse","Sausage","45 DH","","",""),I("t103","ديك رومي","Dinde","Turkey","45 DH","","",""),I("t104","كفتة","Kefta","Kefta","50 DH","","",""),I("t105","ناجتس","Nuggets","Nuggets","45 DH","","",""),I("t106","إسكالوب","Escalope","Escalope","45 DH","","",""),I("t107","كوردون بلو","Cordon Bleu","Cordon Bleu","45 DH","","",""),I("t108","شاورما","Chawarma","Shawarma","52 DH","","",""),I("t109","غالاكسي","Galaxy","Galaxy","50 DH","ديك رومي + إسكالوب","dinde + escalope","turkey + escalope"),I("t110","برنس","Prince","Prince","55 DH","كفتة + ديك رومي","kefta + dinde","kefta + turkey"),I("t111","دابل إمباكت","Double Impact","Double Impact","55 DH","كفتة + إسكالوب","kefta + escalope","kefta + escalope"),I("t112","ديو","Duo","Duo","55 DH","","",""),I("t113","كينغ","King","King","60 DH","كفتة + ديك رومي + سجق","kefta + dinde + saucisse","kefta + turkey + sausage"),I("t114","تريو","Trio","Trio","60 DH","","","")]),
+C("extras","إضافات جانبية","Extras","Extras",[I("t115","بوتاتوس","Potatoes","Potatoes","15 DH","","",""),I("t116","بطاطس مقلية","Frites","Fries","10 DH","","",""),I("t117","5 موزاريلا ستيكس","5 Mozzarella Sticks","5 Mozzarella Sticks","25 DH","","",""),I("t118","حلقات البصل","Onion Rings","Onion Rings","15 DH","","",""),I("t119","5 تشيلي تشيز ناجتس","5 Chili Cheese Nuggets","5 Chili Cheese Nuggets","25 DH","","",""),I("t120","5 ناجتس","5 Nuggets","5 Nuggets","20 DH","","","")]),
+C("supplements","إضافات اختيارية","Suppléments","Add-ons",[I("t205","صلصة حسب الاختيار","Sauce au choix","Sauce of your choice","",""),I("t206","جبن مربعات","Fromage carré","Sliced cheese","",""),I("t207","بيض","Œuf","Egg","",""),I("t208","أفوكادو (ربع)","Avocat (1/4)","Avocado (1/4)","",""),I("t209","سجق","Saucisse","Sausage","",""),I("t210","إسكالوب","Escalope","Escalope","",""),I("t211","بطاطس مقلية","Frites","Fries","",""),I("t212","أرز","Riz","Rice","",""),I("t213","سوريمي","Surimi","Surimi","",""),I("t214","بوتاتوس","Potatoes","Potatoes","",""),I("t215","جبن موزاريلا","Fromage Mozzarella","Mozzarella cheese","",""),I("t216","جمبون ديك رومي مدخن","Jambon Dinde Fumé","Smoked turkey ham","",""),I("t217","تونة","Thon","Tuna","",""),I("t218","كفتة","Kefta","Kefta","",""),I("t219","ديك رومي","Dinde","Turkey","",""),I("t220","كوردون بلو","Cordon Bleu","Cordon Bleu","",""),I("t221","ناجتس (5)","Nuggets (5)","Nuggets (5)","","")])
+  ]
+};
+
+let menuData = null;
+let activeMenu = null; // null = chooser screen, 'cafe' | 'snack'
+function cats(){ return activeMenu === "snack" ? menuData.snackCategories : menuData.categories; }
+function setCats(arr){ if(activeMenu === "snack") menuData.snackCategories = arr; else menuData.categories = arr; }
+let isAdmin = false;
+let activeCatId = null;
+let editingItem = { catId: null, itemId: null };
+let editingCat = null; // null = adding new category, else id of category being edited
+let currentImageTarget = null; // {type:'item'|'category'|'logo', catId, itemId}
+let itemModalTab = "ar";
+let catModalTab = "ar";
+let headerModalTab = "ar";
+
+const $ = (id) => document.getElementById(id);
+
+function showToast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(()=> el.classList.remove("show"), 1800);
 }
 
 function applyTheme(){
-  const theme = S.session && S.session.theme;
-  const a = accent();
-  document.documentElement.style.setProperty("--lantern", a);
-  document.documentElement.style.setProperty("--lanternSoft", a);
-  if(theme && theme.bgUrl){
-    document.body.style.backgroundImage = `linear-gradient(rgba(21,17,12,.72), rgba(21,17,12,.88)), url('${theme.bgUrl}')`;
-  } else {
-    document.body.style.backgroundImage = "";
-  }
+  const theme = THEMES[menuData.themeId] || THEMES.roast;
+  const root = document.documentElement.style;
+  root.setProperty("--bg", theme.bg);
+  root.setProperty("--surface", theme.surface);
+  root.setProperty("--surface-2", theme.surface2);
+  root.setProperty("--cream", theme.cream);
+  root.setProperty("--cream-dim", theme.creamDim);
+  root.setProperty("--gold", theme.gold);
+  root.setProperty("--rust", theme.rust);
+
+  const bg = BG_PATTERNS[menuData.bgId] || BG_PATTERNS.beans;
+  const tex = $("bgTexture");
+  tex.className = "bg-texture " + bg.className;
+  root.setProperty("--tex-opacity", bg.opacity);
+  applyCustomBg();
 }
 
-/* ================= image handling (drag & drop + click to browse) ================= */
-function fieldFormat(field){
-  if(field==="logoUrl") return {mime:"image/png", maxDim:420, quality:1};
-  return {mime:"image/jpeg", maxDim:900, quality:0.82};
-}
-function resizeImageFile(file, maxDim, quality, mime){
-  return new Promise((resolve, reject)=>{
-    const reader = new FileReader();
-    reader.onload = ()=>{
-      const img = new Image();
-      img.onload = ()=>{
-        let w=img.width, h=img.height;
-        if(w>maxDim || h>maxDim){
-          if(w>h){ h=Math.round(h*maxDim/w); w=maxDim; } else { w=Math.round(w*maxDim/h); h=maxDim; }
-        }
-        const canvas=document.createElement("canvas");
-        canvas.width=w; canvas.height=h;
-        const ctx=canvas.getContext("2d");
-        ctx.drawImage(img,0,0,w,h);
-        resolve(canvas.toDataURL(mime, quality));
-      };
-      img.onerror=reject;
-      img.src=reader.result;
-    };
-    reader.onerror=reject;
-    reader.readAsDataURL(file);
-  });
-}
-async function handleImageFile(field, file){
-  if(!file || !file.type || !file.type.startsWith("image/")) return;
-  const {mime,maxDim,quality} = fieldFormat(field);
-  let dataUrl;
-  try{ dataUrl = await resizeImageFile(file, maxDim, quality, mime); }catch(e){ return; }
-  await updateSession(s=>{
-    if(field.indexOf("role:")===0){
-      const r = field.split(":")[1];
-      s.theme.roleImages[r] = dataUrl;
-    } else {
-      s.theme[field] = dataUrl;
-    }
-  });
-  await saveCafeTheme(S.session.theme);
-}
-async function clearImage(field){
-  await updateSession(s=>{
-    if(field.indexOf("role:")===0){ const r=field.split(":")[1]; s.theme.roleImages[r]=""; }
-    else s.theme[field]="";
-  });
-  await saveCafeTheme(S.session.theme);
-}
-
-/* ================= render root ================= */
-function render(){
-  applyTheme();
-  const app=document.getElementById("app");
-  if(S.view==="landing") app.innerHTML = tplLanding();
-  else if(S.view==="host"){
-    if(S.hostStep==="auth") app.innerHTML = tplOwnerVerify();
-    else if(S.hostStep==="create") app.innerHTML = tplHostCreate();
-    else app.innerHTML = tplHostDashboard(S.session);
-  }
-  else if(S.view==="player") app.innerHTML = tplPlayer();
-  bind();
-}
-
-function logoHtml(){
-  const url = S.session && S.session.theme && S.session.theme.logoUrl;
-  return url ? `<img src="${url}" class="logo" alt="logo">` : "";
+function applyLang(){
+  document.documentElement.lang = currLang;
+  document.documentElement.dir = LANG_META[currLang].dir;
+  $("langBtn").textContent = LANG_META[currLang].short;
+  $("langBtn").title = t("langBtnTitle");
+  $("themeBtn").title = t("appearanceTitle");
+  $("lockBtn").title = "";
+  $("choiceTitle").textContent = t("chooseMenuTitle");
+  $("heroLine").innerHTML = escapeHtml(t("heroA")) + "<br><span class=\"hl\">" + escapeHtml(t("heroB")) + "</span>";
+  $("searchInput").placeholder = t("searchPlaceholder");
+  $("menuNameModalTitle").textContent = t("menuNameModalTitle");
+  $("menuNameHint").textContent = t("menuNameHint");
+  $("cancelMenuNameBtn").textContent = t("cancel");
+  $("saveMenuNameBtn").textContent = t("save");
+  $("countdownBtn").title = t("countdownTitle");
+  $("countdownModalTitle").textContent = t("countdownModalTitle");
+  $("cdEnabledLabel").textContent = t("cdEnabledLabel");
+  $("cdDateLabel").textContent = t("cdDateLabel");
+  $("cdHint").textContent = t("cdHint");
+  $("cancelCountdownBtn").textContent = t("cancel");
+  $("saveCountdownBtn").textContent = t("save");
+  $("adminBannerText").textContent = t("editModeOn");
+  $("editHeaderBtn").textContent = t("editHeaderBtn");
+  $("addCatBtn").textContent = t("addCategory");
+  $("delCatBtn").textContent = t("deleteCategory");
+  $("fPriceLabel").textContent = t("priceLabel");
+  $("fPrice").placeholder = t("pricePlaceholder");
+  $("fAvailableLabel").textContent = t("availableLabel");
+  $("imgHint").textContent = t("imgHint");
+  $("langHintItem").textContent = t("langHintItem");
+  $("cancelItemBtn").textContent = t("cancel");
+  $("saveItemBtn").textContent = t("save");
+  $("passModalTitle").textContent = t("ownerLoginTitle");
+  $("passLabel").textContent = t("passwordLabel");
+  $("cancelPassBtn").textContent = t("cancel");
+  $("confirmPassBtn").textContent = t("login");
+  $("catModalTitle").textContent = editingCat ? t("catModalTitleEdit") : t("catModalTitle");
+  $("catImgHint").textContent = t("catImgHint");
+  $("langHintCat").textContent = t("langHintCat");
+  $("cancelCatBtn").textContent = t("cancel");
+  $("saveCatBtn").textContent = t("save");
+  $("headerModalTitle").textContent = t("headerModalTitle");
+  $("hNameLabel").textContent = t("cafeNameLabel");
+  $("cancelHeaderBtn").textContent = t("cancel");
+  $("saveHeaderBtn").textContent = t("save");
+  $("appearanceModalTitle").textContent = t("appearanceTitle");
+  $("colorsLabel").textContent = t("colorsLabel");
+  $("bgLabel").textContent = t("bgLabel");
+  $("closeThemeBtn").textContent = t("close");
+  $("customBgLabel").textContent = t("customBg");
+  $("nameColorLabel").textContent = t("nameColorsLabel");
+  $("logoSizeLabel").textContent = t("logoSizeLabel");
+  $("syncBtn").textContent = t("syncBtn");
+  $("hideNameLabel").textContent = t("hideNameLabel");
+  $("hideTagLabel").textContent = t("hideTagLabel");
+  $("socialsLabel").textContent = t("socialsLabel");
+  $("socialHint").textContent = t("socialHint");
+  [["emailLabel","emailLabel"],["catSchedLabel","catSchedLabel"],["fAutoReturnLabel","autoReturnLabel"],["curSectionLabel","curSectionLabel"],["curEnabledLabel","curEnabledLabel"],["reviewLabel","reviewLabel"],["offerBtn","offerBtn"],["offerModalTitle","offerModalTitle"],["offEnabledLabel","offerEnabled"],["offCodeLabel","offerCode"],["offFromLabel","offerFrom"],["offToLabel","offerTo"],["offShowHint","offerHint"],["offCopyBtn","offerCopy"]].forEach(p=>{ $(p[0]).textContent = t(p[1]); });
+  $("cancelOfferBtn").textContent = t("cancel"); $("saveOfferBtn").textContent = t("save"); $("offCloseBtn").textContent = t("close");
+  ["Ar","Fr","En"].forEach(L=>{ $("offTitle"+L).placeholder = t("offerTitlePh"); $("offText"+L).placeholder = t("offerTextPh"); });
+  $("tagColorLabel").textContent = t("tagColorsLabel");
+  $("bgColorReset").textContent = t("bgColorReset");
+  $("bgImgBtn").textContent = t("bgImgBtn");
+  $("bgImgRemove").textContent = t("bgImgRemove");
+  $("bgBlurLabel").textContent = t("bgBlurLabel");
 }
 
-/* ================= templates: landing / owner gate ================= */
-function tplLanding(){
-  return `
-  <div class="center" style="padding-top:32px;padding-bottom:40px;">
-    <div class="flicker" style="font-size:48px;margin-bottom:10px;">🕯️</div>
-    <h1 class="display" style="color:${accent()};font-size:28px;font-weight:800;margin:0;">ليلة المافيا</h1>
-    <p class="muted small" style="margin-top:8px;">لعبة تفاعلية لمقهاك — الحاسوب راوٍ، والهاتف بطاقة سرّية.</p>
-  </div>
-  <button class="landing-opt host" data-action="pick-host">
-    <div class="row"><span class="display" style="font-weight:800;font-size:17px;">أنا الراوي</span><span>👑</span></div>
-    <p class="muted small" style="margin:6px 0 0;">وصول محمي بكلمة سر صاحب المقهى فقط.</p>
-  </button>
-  <button class="landing-opt" data-action="pick-player">
-    <div class="row"><span class="display" style="font-weight:800;font-size:17px;">أنا لاعب</span><span>👥</span></div>
-    <p class="muted small" style="margin:6px 0 0;">انضم برمز اللعبة، واحصل على بطاقة دورك السرّية.</p>
-  </button>`;
-}
-
-function tplOwnerVerify(){
-  return `
-  <h1 class="display" style="color:${accent()};font-size:21px;font-weight:800;margin-bottom:4px;">دخول الراوي</h1>
-  <p class="muted small" style="margin-bottom:16px;">أدخل كلمة سر صاحب المقهى للمتابعة.</p>
-  <input id="pinVerify" class="input" type="password" placeholder="كلمة السر">
-  ${S.error?`<p class="err">${esc(S.error)}</p>`:""}
-  <button class="btn btn-primary" data-action="owner-verify">دخول</button>
-  <button class="btn btn-ghost" data-action="back-landing">رجوع</button>`;
-}
-
-function tplHostCreate(){
-  return `
-  ${logoHtml()}
-  <h1 class="display" style="color:${accent()};font-size:22px;font-weight:800;margin-bottom:4px;">إنشاء لعبة جديدة</h1>
-  <p class="muted small" style="margin-bottom:16px;">عدّل الاسمين إن رغبت، ثم أنشئ الجلسة. تقدر تخصّص الشكل والصور بعد الإنشاء من لوحة الراوي.</p>
-  <input id="cafeName" class="input" placeholder="اسم المقهى" value="GETRANK">
-  <input id="gameTitle" class="input" placeholder="عنوان اللعبة" value="MAFIA">
-  <p class="small muted" style="margin-top:-6px;">${S.cafeTheme && (S.cafeTheme.logoUrl||S.cafeTheme.bgUrl||S.cafeTheme.cardBackUrl) ? "✓ سيتم استخدام الشعار/الخلفية/الصور المحفوظة تلقائياً" : ""}</p>
-  <button class="btn btn-primary" data-action="create-game">إنشاء اللعبة</button>`;
-}
-
-/* ================= templates: host dashboard ================= */
-function phaseBadge(phase, round){
-  const map={LOBBY:["الصالة","#9c8f77"],NIGHT:["ليل "+round,accent()],DAY:["نهار "+round,accent()],
-    VOTING:["تصويت","#b8433a"],VOTE_RESULT:["نتيجة","#b8433a"],GAME_OVER:["انتهت","#5c8a5c"]};
-  const [label,color]=map[phase]||["", "#9c8f77"];
-  return `<span class="badge" style="background:${color}22;color:${color};border:1px solid ${color}55;">${label}</span>`;
-}
-
-function dropzoneHtml(field, label, imgUrl){
-  return `
-  <div class="dropzone" data-field="${field}" data-action="pick-image">
-    ${imgUrl?`<span class="dz-remove" data-action="remove-image" data-field="${field}">×</span>`:""}
-    ${imgUrl?`<img class="preview" src="${imgUrl}">`:`<div style="font-size:20px;">🖼️</div>`}
-    <div class="dz-label">${label}${imgUrl?"":" — اسحب وأفلت أو اضغط"}</div>
-    <input type="file" accept="image/*" data-field="${field}" style="display:none;">
-  </div>`;
-}
-
-function themeSettingsHtml(theme){
-  const ri = theme.roleImages || {};
-  return `
-  <div class="card">
-    <div class="small" style="font-weight:800;margin-bottom:10px;">🎨 التخصيص البصري</div>
-    <p class="small muted" style="margin:0 0 10px;">اسحب صورة من جهازك وأفلتها هنا، أو اضغط لاختيارها. تبقى الصور محفوظة حتى تغيّرها من هنا.</p>
-    <span class="label">شعار المقهى</span>
-    ${dropzoneHtml("logoUrl","الشعار", theme.logoUrl)}
-    <span class="label">خلفية اللعبة</span>
-    ${dropzoneHtml("bgUrl","الخلفية", theme.bgUrl)}
-    <span class="label">ظهر البطاقة (قبل الكشف)</span>
-    ${dropzoneHtml("cardBackUrl","ظهر البطاقة", theme.cardBackUrl)}
-    <span class="label">صور بطاقات الأدوار (وجه البطاقة بعد الكشف)</span>
-    <div class="role-grid">
-      ${ROLE_ORDER.map(r=>dropzoneHtml("role:"+r, ROLE[r].label, ri[r])).join("")}
-    </div>
-    <span class="label" style="margin-top:8px;">اللون الرئيسي</span>
-    <input id="th_accent" class="input" type="color" value="${theme.accentColor||"#d9a441"}">
-  </div>`;
-}
-
-function tplHostDashboard(s){
-  if(!s) return `<div class="center muted" style="margin-top:80px;">جارِ التحميل...</div>`;
-  const players=Object.values(s.players);
-  const alive=players.filter(p=>p.alive);
-  const joinUrl = location.href.split("?")[0] + "?join=" + s.code;
-  const qrSrc = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(joinUrl);
-
-  let body="";
-  if(s.phase==="LOBBY"){
-    body += `
-    <div class="card">
-      <div class="small" style="font-weight:800;margin-bottom:8px;">📷 امسح للانضمام</div>
-      <div class="qrbox"><img src="${qrSrc}" width="180" height="180" alt="QR"></div>
-      <p class="center small muted" style="margin-top:8px;">أو أدخل الرمز يدوياً: <b style="color:${accent()};" dir="ltr">${s.code}</b></p>
-    </div>
-    <div class="card">
-      <div class="small" style="font-weight:800;margin-bottom:8px;">👥 اللاعبون (${players.length})</div>
-      ${players.length===0?`<p class="small muted">بانتظار انضمام اللاعبين...</p>`:""}
-      <div class="flexwrap">${players.map(p=>`<span class="badge" style="background:#5c8a5c22;color:#5c8a5c;border:1px solid #5c8a5c55;margin:0 4px 6px 0;">${esc(p.name)} 🟢</span>`).join("")}</div>
-    </div>
-    <div class="card">
-      <div class="small" style="font-weight:800;margin-bottom:6px;">🎲 توزيع الأدوار</div>
-      <p class="small muted" style="margin:0;">تلقائي بالكامل — النظام يحدد عدد كل دور حسب عدد اللاعبين (${players.length} الآن)، ويوزّعها عشوائياً بينهم لحظة الضغط على "بدء اللعبة".</p>
-    </div>
-    ${themeSettingsHtml(s.theme||{})}
-    <button class="btn btn-primary" data-action="start-game" ${players.length<4?"disabled":""}>بدء اللعبة ${players.length<4?"(4 لاعبين على الأقل)":""}</button>
-    `;
-  } else if(s.phase==="NIGHT"){
-    body += `
-    <div class="card"><span>🌙 الليل ${s.round} — أحياء: ${alive.length}</span></div>
-    ${nightControlHtml("🗡️ المافيا تختار الضحية","#8b2b2b",alive,s.night.mafiaTarget,"mafiaTarget")}
-    ${nightControlHtml("💉 الطبيب يحمي","#4a7ba6",alive,s.night.doctorProtect,"doctorProtect")}
-    ${nightControlHtml("🕯️ الشيخ يفحص","#6a4a96",alive,s.night.sheikhTarget,"sheikhTarget")}
-    <button class="btn btn-primary" data-action="end-night">إنهاء الليل</button>`;
-  } else if(s.phase==="DAY"){
-    body += `
-    <div class="card">
-      <div style="font-weight:800;">☀️ النهار ${s.round}</div>
-      ${s.lastEliminated
-        ? `<p class="small muted" style="margin-top:4px;">الليلة الماضية: <b style="color:#b8433a;">${esc(s.lastEliminated.name)}</b> تم استبعاده ${s.settings.revealOnDeath?`— <b>${ROLE[s.lastEliminated.role].label}</b>`:""}</p>`
-        : `<p class="small" style="color:#5c8a5c;margin-top:4px;">لا أحد مات هذه الليلة — الطبيب نجح في الحماية 🎉</p>`}
-    </div>
-    <div class="card"><p class="small muted">وقت النقاش المفتوح في المقهى. عند الانتهاء ابدأ التصويت.</p></div>
-    <button class="btn btn-primary" data-action="go-voting">ابدأ التصويت</button>`;
-  } else if(s.phase==="VOTING"){
-    body += `
-    <div class="card"><div style="font-weight:800;">🗳️ التصويت جارٍ</div><p class="small muted" style="margin-top:4px;">${Object.values(s.votes).filter(v=>v).length} / ${alive.length} صوّتوا</p></div>
-    <button class="btn btn-primary" data-action="tally-votes">إظهار النتيجة</button>`;
-  } else if(s.phase==="VOTE_RESULT"){
-    body += `
-    <div class="card">
-      ${s.lastEliminated
-        ? `<p>تم استبعاد <b style="color:#b8433a;">${esc(s.lastEliminated.name)}</b> ${s.settings.revealOnDeath?`— كان/كانت <b>${ROLE[s.lastEliminated.role].label}</b>`:""}</p>`
-        : `<p class="muted">تعادل في الأصوات — لا أحد يُستبعد.</p>`}
-    </div>
-    <button class="btn btn-primary" data-action="next-night">الانتقال لليلة التالية</button>`;
-  } else if(s.phase==="GAME_OVER"){
-    body += `
-    <div class="center" style="padding-top:20px;">
-      <div style="font-size:44px;">${s.winner==="mafia"?"🗡️":"🏆"}</div>
-      <h2 class="display" style="color:${accent()};font-size:22px;">${s.winner==="mafia"?"فازت المافيا":"فاز المواطنون"}</h2>
-    </div>
-    <div class="card">
-      <div class="small" style="font-weight:800;margin-bottom:6px;">كشف الأدوار</div>
-      ${players.map(p=>`<div class="role-line"><span>${esc(p.name)}</span><span style="color:${ROLE[p.role]?.color};">${ROLE[p.role]?.label||""}</span></div>`).join("")}
-    </div>
-    <button class="btn btn-ghost" data-action="reset-game">↺ لعبة جديدة بنفس اللاعبين</button>`;
-  }
-
-  return `
-  ${logoHtml()}
-  <div class="row" style="margin-bottom:16px;align-items:flex-start;">
-    <div>
-      <h1 class="display" style="color:${accent()};font-size:19px;font-weight:800;margin:0;">${esc(s.gameTitle)}</h1>
-      <p class="muted small" style="margin:2px 0 0;">${esc(s.cafeName)} · <span dir="ltr">${s.code}</span></p>
-    </div>
-    ${phaseBadge(s.phase,s.round)}
-  </div>
-  ${body}`;
-}
-
-function nightControlHtml(label,color,alive,value,field){
-  return `
-  <div class="card">
-    <div class="small" style="font-weight:800;margin-bottom:8px;color:${color};">${label}</div>
-    <div class="flexwrap">
-      ${alive.length===0?`<span class="small muted">لا يوجد لاعبون أحياء</span>`:alive.map(p=>`
-        <button class="pill ${value===p.id?"active":""}" style="${value===p.id?`background:${color};border-color:${color};`:""}" data-action="night-pick" data-field="${field}" data-id="${p.id}">${esc(p.name)}</button>
-      `).join("")}
-    </div>
-  </div>`;
-}
-
-/* ================= templates: player ================= */
-function tplPlayer(){
-  if(!S.me){
-    const params = new URLSearchParams(location.search);
-    const prefill = params.get("join") || "";
-    return `
-    <h1 class="display" style="color:${accent()};font-size:22px;font-weight:800;margin-bottom:4px;">الانضمام إلى اللعبة</h1>
-    <p class="muted small" style="margin-bottom:16px;">أدخل رمز اللعبة الظاهر على شاشة الراوي واسمك.</p>
-    <input id="codeInput" class="input" placeholder="رمز اللعبة (مثال MAFIA-8K42)" dir="ltr" value="${esc(prefill)}">
-    <input id="nameInput" class="input" placeholder="اسمك">
-    ${S.error?`<p class="err">${esc(S.error)}</p>`:""}
-    <button class="btn btn-primary" data-action="join-game">انضمام</button>`;
-  }
-  if(!S.session){
-    return `<div class="center muted" style="margin-top:80px;">جارِ التحميل...</div>`;
-  }
-  const s=S.session;
-  const meP=s.players[S.me.playerId];
-  if(!meP) return `<p class="center small muted" style="margin-top:80px;">تم إعادة ضبط اللعبة.</p>`;
-
-  if(s.phase==="LOBBY"){
-    return `
-    ${logoHtml()}
-    <div class="center" style="padding-top:20px;">
-      <div class="flicker" style="font-size:38px;margin-bottom:10px;">🕯️</div>
-      <h2 class="display" style="color:${accent()};font-size:20px;font-weight:800;">أهلاً ${esc(meP.name)}</h2>
-      <p class="small muted" style="margin-top:8px;">بانتظار أن يبدأ الراوي اللعبة...</p>
-      <div class="dot pulse" style="margin-top:24px;"></div>
-    </div>`;
-  }
-  if(!meP.alive){
-    return `
-    <div class="center" style="padding-top:60px;">
-      <div style="font-size:44px;">💀</div>
-      <h2 class="display" style="color:#b8433a;font-size:22px;font-weight:800;margin-top:8px;">تم استبعادك</h2>
-      <p class="small muted" style="margin-top:8px;">لقد خرجت من اللعبة. يمكنك متابعة الأحداث من هنا بصمت.</p>
-      ${s.settings.revealOnDeath && meP.role ? `<div style="margin-top:16px;"><span class="badge" style="background:${ROLE[meP.role].color}22;color:${ROLE[meP.role].color};border:1px solid ${ROLE[meP.role].color}55;">دورك كان: ${ROLE[meP.role].label}</span></div>` : ""}
-    </div>`;
-  }
-  if(s.phase==="GAME_OVER"){
-    return `
-    <div class="center" style="padding-top:40px;">
-      <div style="font-size:44px;">${s.winner==="mafia"?"🗡️":"🏆"}</div>
-      <h2 class="display" style="color:${accent()};font-size:22px;font-weight:800;margin-top:8px;">${s.winner==="mafia"?"فازت المافيا":"فاز المواطنون"}</h2>
-      <p class="small muted" style="margin-top:8px;">دورك كان: <b style="color:${ROLE[meP.role]?.color};">${ROLE[meP.role]?.label||""}</b></p>
-    </div>`;
-  }
-
-  let actionHtml="";
-  if(s.phase==="NIGHT" && meP.role!=="citizen"){
-    actionHtml = nightActionHtml(s, meP);
-  } else if(s.phase==="NIGHT"){
-    actionHtml = `<div class="card"><p class="small center muted">🌙 المدينة نائمة... انتظر حتى الصباح.</p></div>`;
-  } else if(s.phase==="DAY"){
-    actionHtml = `<div class="card"><p class="small center muted">☀️ وقت النقاش — تحدثوا في المقهى.</p>
-      ${meP.role==="sheikh" && s.sheikhResult && s.sheikhResult.round===s.round
-        ? `<p class="small center" style="color:${accent()};margin-top:6px;">🕯️ تحقيقك: ${esc(s.sheikhResult.targetName)} — ${s.sheikhResult.isMafia?"من المافيا!":"ليس من المافيا"}</p>` : ""}
-      </div>`;
-  } else if(s.phase==="VOTING"){
-    actionHtml = voteActionHtml(s, meP);
-  } else if(s.phase==="VOTE_RESULT"){
-    actionHtml = `<div class="card">${s.lastEliminated ? `<p class="small center">تم استبعاد <b style="color:#b8433a;">${esc(s.lastEliminated.name)}</b></p>` : `<p class="small center muted">تعادل — لا أحد استُبعد.</p>`}</div>`;
-  }
-
-  return `
-  <div class="row" style="margin-bottom:16px;">
-    <span style="font-weight:800;font-size:14px;">${esc(meP.name)}</span>
-    ${phaseBadge(s.phase,s.round)}
-  </div>
-  ${roleCardHtml(meP.role, s.gameTitle, s.theme)}
-  ${actionHtml}`;
-}
-
-function roleCardHtml(role, title, theme){
-  const info = ROLE[role] || {};
-  const backImg = theme && theme.cardBackUrl;
-  const roleImg = theme && theme.roleImages && theme.roleImages[role];
-  return `
-  <div class="card3d ${S.flipped?"flipped":""}" data-action="flip-card">
-    <div class="card3d-inner">
-      <div class="card3d-face card3d-back" style="${backImg?`background-image:url('${backImg}');`:""}">
-        ${!backImg ? `
-          <div class="flicker" style="font-size:28px;">🔒</div>
-          <div class="display" style="color:${accent()};font-weight:800;">${esc(title)}</div>
-          <div class="small muted">اضغط لكشف دورك</div>
-        ` : `<span class="small" style="background:rgba(21,17,12,.72);padding:5px 12px;border-radius:8px;">اضغط لكشف دورك</span>`}
-      </div>
-      <div class="card3d-face card3d-front" style="${roleImg
-          ? `background-image:linear-gradient(to top, rgba(0,0,0,.8), rgba(0,0,0,.05) 55%), url('${roleImg}'); justify-content:flex-end;`
-          : `background-color:${(info.color||"#241c15")}33; background-image:linear-gradient(160deg, ${(info.color||"#241c15")}33, #1d1712);`
-        } border:1px solid ${(info.color||"#3a2d1f")}88;">
-        ${roleImg ? `
-          <div class="display" style="font-size:20px;font-weight:800;color:#fff;">${info.label||""}</div>
-          <div class="small" style="color:#e8e0d2;">${info.desc||""}</div>
-        ` : `
-          <div style="font-size:36px;">${info.icon||""}</div>
-          <div class="display" style="font-size:22px;font-weight:800;color:${info.color||"#fff"};">${info.label||""}</div>
-          <div class="small muted">${info.desc||""}</div>
-        `}
-      </div>
-    </div>
-  </div>`;
-}
-
-function nightActionHtml(s, me){
-  const alive = Object.values(s.players).filter(p=>p.alive);
-  const fieldMap={mafia:"mafiaTarget",doctor:"doctorProtect",sheikh:"sheikhTarget"};
-  const field = fieldMap[me.role];
-  const targets = me.role==="doctor" ? alive : alive.filter(p=>p.id!==me.id);
-  const current = s.night[field];
-  const label = {mafia:"🗡️ اختر ضحيتك", doctor:"💉 اختر من تحميه", sheikh:"🕯️ اختر من تفحصه"}[me.role];
-  return `
-  <div class="card">
-    <div class="small" style="font-weight:800;margin-bottom:8px;">${label}</div>
-    <div class="flexwrap">
-      ${targets.map(p=>`<button class="pill ${current===p.id?"active":""}" style="${current===p.id?`background:${ROLE[me.role].color};border-color:${ROLE[me.role].color};`:""}" data-action="my-night-pick" data-id="${p.id}">${esc(p.name)}</button>`).join("")}
-    </div>
-    ${current?`<p class="small" style="color:#5c8a5c;margin-top:6px;">✓ تم إرسال اختيارك، بانتظار بقية اللاعبين</p>`:""}
-  </div>`;
-}
-
-function voteActionHtml(s, me){
-  const alive = Object.values(s.players).filter(p=>p.alive && p.id!==me.id);
-  const current = s.votes[me.id];
-  return `
-  <div class="card">
-    <div class="small" style="font-weight:800;margin-bottom:8px;">🗳️ صوّت لاستبعاد:</div>
-    <div class="flexwrap">
-      ${alive.map(p=>`<button class="pill ${current===p.id?"active":""}" style="${current===p.id?"background:#8b2b2b;border-color:#8b2b2b;":""}" data-action="my-vote" data-id="${p.id}">${esc(p.name)}</button>`).join("")}
-    </div>
-    ${current?`<p class="small" style="color:#5c8a5c;margin-top:6px;">✓ تم تسجيل صوتك سرّاً</p>`:""}
-  </div>`;
-}
-
-/* ================= actions ================= */
-function bind(){
-  const app=document.getElementById("app");
-
-  app.onclick = async (e)=>{
-    const remove = e.target.closest('[data-action="remove-image"]');
-    if(remove){ e.stopPropagation(); await clearImage(remove.dataset.field); return; }
-
-    const t = e.target.closest("[data-action]");
-    if(!t) return;
-    const action = t.dataset.action;
-
-    if(action==="back-landing"){ S.view="landing"; S.error=""; render(); }
-    else if(action==="pick-host"){ S.view="host"; S.hostStep="auth"; S.error=""; render(); }
-    else if(action==="pick-player"){ S.view="player"; render(); await tryRestorePlayer(); }
-
-    else if(action==="owner-verify"){
-      const p=document.getElementById("pinVerify").value;
-      if(p===OWNER_PASSWORD){
-        S.error="";
-        S.cafeTheme = await loadCafeTheme();
-        S.hostStep="create"; render();
-      }
-      else{ S.error="كلمة السر غير صحيحة"; render(); }
-    }
-
-    else if(action==="create-game"){
-      const cafeName = document.getElementById("cafeName").value.trim();
-      const gameTitle = document.getElementById("gameTitle").value.trim();
-      const code = genCode();
-      const s = newSession(code, cafeName, gameTitle);
-      if(S.cafeTheme) s.theme = JSON.parse(JSON.stringify(S.cafeTheme));
-      await saveSession(s);
-      S.session = s; S.hostStep="run"; render();
-      startListen(code);
-    }
-
-    else if(action==="pick-image"){
-      const input = t.querySelector('input[type="file"]');
-      if(input) input.click();
-    }
-    else if(action==="start-game"){
-      await updateSession(s=>{
-        const players = Object.values(s.players);
-        const cfg = suggestRoles(players.length);
-        s.settings.mafia=cfg.mafia; s.settings.doctor=cfg.doctor; s.settings.sheikh=cfg.sheikh; s.settings.citizen=cfg.citizen;
-        const pool = [...Array(cfg.mafia).fill("mafia"), ...Array(cfg.doctor).fill("doctor"), ...Array(cfg.sheikh).fill("sheikh")];
-        while(pool.length < players.length) pool.push("citizen");
-        const roles = shuffle(pool).slice(0, players.length);
-        const ids = shuffle(Object.keys(s.players));
-        ids.forEach((id,i)=>{ s.players[id].role = roles[i]; s.players[id].alive = true; });
-        s.phase="NIGHT"; s.round=1;
-        s.night={mafiaTarget:null,doctorProtect:null,sheikhTarget:null};
-      });
-    }
-    else if(action==="night-pick"){
-      const field=t.dataset.field, id=t.dataset.id;
-      const cur = S.session.night ? S.session.night[field] : null;
-      await setField(S.session.code, "night/"+field, cur===id ? null : id);
-    }
-    else if(action==="end-night"){
-      await updateSession(s=>{
-        const {mafiaTarget, doctorProtect, sheikhTarget} = s.night;
-        let victim=null;
-        if(mafiaTarget && mafiaTarget!==doctorProtect) victim=mafiaTarget;
-        if(victim) s.players[victim].alive=false;
-        s.lastEliminated = victim ? {id:victim, name:s.players[victim].name, role:s.players[victim].role, cause:"الليل"} : null;
-        if(sheikhTarget) s.sheikhResult = {round:s.round, targetName:s.players[sheikhTarget].name, isMafia:s.players[sheikhTarget].role==="mafia"};
-        else s.sheikhResult=null;
-        s.phase="DAY";
-        checkWinner(s);
-      });
-    }
-    else if(action==="go-voting"){
-      await updateSession(s=>{ s.phase="VOTING"; s.votes={}; });
-    }
-    else if(action==="tally-votes"){
-      await updateSession(s=>{
-        const counts={};
-        Object.values(s.votes).forEach(v=>{ if(v) counts[v]=(counts[v]||0)+1; });
-        let top=null, topN=-1, tie=false;
-        Object.entries(counts).forEach(([id,n])=>{
-          if(n>topN){ top=id; topN=n; tie=false; }
-          else if(n===topN){ tie=true; }
-        });
-        if(top && !tie){ s.players[top].alive=false; s.lastEliminated={id:top,name:s.players[top].name,role:s.players[top].role,cause:"التصويت"}; }
-        else s.lastEliminated=null;
-        s.phase="VOTE_RESULT";
-        checkWinner(s);
-      });
-    }
-    else if(action==="next-night"){
-      await updateSession(s=>{ s.phase="NIGHT"; s.round+=1; s.night={mafiaTarget:null,doctorProtect:null,sheikhTarget:null}; });
-    }
-    else if(action==="reset-game"){
-      await updateSession(s=>{
-        const fresh = newSession(s.code, s.cafeName, s.gameTitle);
-        fresh.players = Object.fromEntries(Object.entries(s.players).map(([id,p])=>[id,{...p, role:null, alive:true}]));
-        fresh.settings = s.settings;
-        fresh.theme = s.theme;
-        Object.assign(s, fresh);
-      });
-    }
-
-    else if(action==="join-game"){ await doJoin(); }
-    else if(action==="flip-card"){ S.flipped=!S.flipped; render(); }
-    else if(action==="my-night-pick"){
-      const id=t.dataset.id;
-      const me = S.session.players[S.me.playerId];
-      const fieldMap={mafia:"mafiaTarget",doctor:"doctorProtect",sheikh:"sheikhTarget"};
-      const field = fieldMap[me.role];
-      const cur = S.session.night ? S.session.night[field] : null;
-      await setField(S.session.code, "night/"+field, cur===id ? null : id);
-    }
-    else if(action==="my-vote"){
-      const id=t.dataset.id;
-      const cur = S.session.votes ? S.session.votes[S.me.playerId] : null;
-      await setField(S.session.code, "votes/"+S.me.playerId, cur===id ? null : id);
-    }
-  };
-
-  app.ondragover = (e)=>{ const dz=e.target.closest(".dropzone"); if(dz){ e.preventDefault(); dz.classList.add("drag"); } };
-  app.ondragleave = (e)=>{ const dz=e.target.closest(".dropzone"); if(dz){ dz.classList.remove("drag"); } };
-  app.ondrop = async (e)=>{
-    const dz=e.target.closest(".dropzone");
-    if(!dz) return;
-    e.preventDefault(); dz.classList.remove("drag");
-    const file = e.dataTransfer.files && e.dataTransfer.files[0];
-    if(file) await handleImageFile(dz.dataset.field, file);
-  };
-  app.onchange = async (e)=>{
-    if(e.target.id==="th_accent"){
-      await updateSession(s=>{ s.theme.accentColor = e.target.value; });
-      await saveCafeTheme(S.session.theme);
-      return;
-    }
-    const input = e.target.closest('input[type="file"]');
-    if(input){
-      const file = input.files && input.files[0];
-      if(file) await handleImageFile(input.dataset.field, file);
-    }
-  };
-}
-
-function checkWinner(s){
-  const aliveP = Object.values(s.players).filter(p=>p.alive);
-  const mafiaAlive = aliveP.filter(p=>p.role==="mafia").length;
-  const othersAlive = aliveP.length - mafiaAlive;
-  if(mafiaAlive===0){ s.phase="GAME_OVER"; s.winner="citizens"; }
-  else if(mafiaAlive>=othersAlive){ s.phase="GAME_OVER"; s.winner="mafia"; }
-}
-
-async function tryRestorePlayer(){
+async function loadLangPref(){
   try{
-    const raw = localStorage.getItem("mafia_device");
-    if(raw){
-      const d = JSON.parse(raw);
-      S.me = d;
-      const s = await loadSession(d.code);
-      if(s){ S.session=s; startListen(d.code); }
-      render();
-    }
-  }catch(e){}
+    const saved = localStorage.getItem(LANG_KEY);
+    if(saved && LANGS.includes(saved)) currLang = saved;
+  }catch(e){ /* no preference saved yet */ }
+}
+async function saveLangPref(){
+  try{ localStorage.setItem(LANG_KEY, currLang); }catch(e){}
 }
 
-async function doJoin(){
-  S.error="";
-  const code = document.getElementById("codeInput").value.trim().toUpperCase();
-  const name = document.getElementById("nameInput").value.trim();
-  if(!code || !name){ S.error="أدخل الرمز والاسم"; render(); return; }
-  const s = await loadSession(code);
-  if(!s){ S.error="رمز الجلسة غير صحيح"; render(); return; }
-  if(s.phase!=="LOBBY"){ S.error="اللعبة بدأت بالفعل"; render(); return; }
-  const id = uid();
-  s.players[id] = {id, name, alive:true, role:null, connected:true};
-  await saveSession(s);
-  const d = {code, playerId:id};
-  try{ localStorage.setItem("mafia_device", JSON.stringify(d)); }catch(e){}
-  S.me = d; S.session = s;
-  startListen(code);
-  render();
+function normalizeMenuData(md){
+  if(!md.themeId) md.themeId = "sahara";
+  if(!md.designV3){ md.designV3 = true; md.themeId = "glass"; md.bgId = "none"; }
+  if(!md.bgCustom) md.bgCustom = { color:"", image:"", blur:12 };
+  if(!md.bgId) md.bgId = "zellige";
+  if(md.cafeLogo === undefined) md.cafeLogo = "";
+  if(!md.menuMeta) md.menuMeta = {};
+  ["cafe","snack"].forEach(k=>{
+    if(!md.menuMeta[k]) md.menuMeta[k] = { name:{ ar:"", fr:"", en:"" }, image:"" };
+  });
+  if(!md.snackCategories) md.snackCategories = JSON.parse(JSON.stringify(DEFAULT_SNACK));
+  if(!md.countdown) md.countdown = { enabled:false, message:{ ar:"الافتتاح قريبًا!", fr:"Ouverture bientôt !", en:"Opening soon!" }, targetDate:"" };
+  (md.categories || []).concat(md.snackCategories || []).forEach(c=>{
+    if(c.image === undefined) c.image = "";
+    if(c.hidden === undefined) c.hidden = false;
+  });
+  return md;
 }
 
-/* ================= boot ================= */
-(async function boot(){
-  const params = new URLSearchParams(location.search);
-  if(params.get("join")){
-    S.view="player";
-    await tryRestorePlayer();
-  }
+function visibleCategories(){
+  return isAdmin ? cats() : cats().filter(catVisible);
+}
+async function moveCategory(catId, direction){
+  const idx = cats().findIndex(c=>c.id===catId);
+  if(idx === -1) return;
+  const newIdx = idx + direction;
+  if(newIdx < 0 || newIdx >= cats().length) return;
+  const [cat] = cats().splice(idx, 1);
+  cats().splice(newIdx, 0, cat);
   render();
-})();
-</script>
-</body>
-</html>
+  await saveData();
+}
+
+async function loadData(){
+  await loadLangPref();
+  try{
+    const { data, error } = await sbClient
+      .from("menu_data")
+      .select("data")
+      .eq("id", MENU_ROW_ID)
+      .maybeSingle();
+    if(error) throw error;
+    if(data && data.data && Object.keys(data.data).length){
+      menuData = normalizeMenuData(data.data);
+    } else {
+      menuData = normalizeMenuData(DEFAULT_DATA);
+      await saveData(false);
+    
